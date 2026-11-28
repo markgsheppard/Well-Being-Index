@@ -477,11 +477,11 @@
             var mk = [['kalshi_recession', 'Kalshi', 'var(--series-3)'], ['polymarket_recession', 'Polymarket', 'var(--series-1)']]
                 .filter(function (m) { return byId[m[0]]; });
             if (mk.length) {
-                card('Recession Odds, Next 12 Months', mk.map(function (m) { return byId[m[0]]; }), {
+                card('Recession Odds, Annualized', mk.map(function (m) { return byId[m[0]]; }), {
                     fmt: function (v) { return v.toFixed(0) + '%'; }, tick: function (v) { return v + '%'; }, floor: 0,
                     legend: mk.map(function (m) { return { name: m[1], color: m[2] }; }),
                     series: mk.map(function (m) { return { name: m[1], color: m[2], points: pts(byId[m[0]].series) }; }),
-                    note: 'Contract prices restated as a 12-month probability; counted as negative for sentiment.'
+                    note: 'Contract prices restated as an annual probability; counted as negative for sentiment.'
                 });
             }
 
@@ -536,8 +536,8 @@
             [
                 '<b>Consumer surveys.</b> Monthly readings carried forward until the next one arrives, for up to ' + data.settings.max_stale_days + ' days.',
                 '<b>Polls.</b> Each day’s average uses only polls finished by that day. A poll’s weight halves every ' + data.settings.poll_half_life + ' days, rises with the square root of its sample size, and is reduced when the same pollster has several polls in the window. Polls drop out after ' + data.settings.poll_window + ' days.',
-                '<b>Prediction markets.</b> Recession contracts cover a fixed calendar period, so their prices fall as the period runs out. Each day the nearest contract with at least six months left is restated as a constant 12-month probability, then smoothed over ' + data.settings.market_smooth_days + ' days.',
-                '<b>Shorter histories.</b> A source that covers less than 60% of the period since ' + since + ' is joined at the level the longer-running sources showed when it begins, so adding it does not shift the average.'
+                '<b>Prediction markets.</b> Recession contracts cover a fixed calendar period, so their prices fall as the period runs out. Each contract is restated as a constant annual probability, contracts are blended so that one fades out as it nears its end date while the next takes over, and the result is smoothed over ' + data.settings.market_smooth_days + ' days.',
+                '<b>Shorter histories.</b> A source that covers less than half of the period since ' + since + ' is joined at the level the longer-running sources showed when it begins, so adding it does not shift the average.'
             ].forEach(function (t) { var li = el('li'); li.innerHTML = t; ul.appendChild(li); });
             m.appendChild(ul);
             para('Poll figures are compiled by hand in <a href="data/polls.csv">polls.csv</a>; everything else refreshes automatically once a day. The combined file is <a href="data/sentiment.json">sentiment.json</a>.');

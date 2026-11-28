@@ -35,7 +35,7 @@ POLL_HALF_LIFE = 14                 # days for a poll's weight to halve
 POLL_WINDOW = 45                    # polls older than this drop out of the average
 POLL_MIN = 3                        # polls needed before an average is reported
 MAX_STALE_DAYS = 100                # a monthly series older than this drops out
-LONG_COVERAGE = 0.6                 # share of the baseline a series must cover
+LONG_COVERAGE = 0.5                 # share of the baseline a series must cover
                                     # to be standardized on its own history
 GROUP_WEIGHTS = {"surveys": 1.0, "polls": 1.0, "markets": 1.0}
 
@@ -73,7 +73,7 @@ def warn(msg):
 
 
 # ----------------------------------------------------------------- helpers
-def http_get(url, params=None, tries=3):
+def http_get(url, params=None, tries=3, timeout=40):
     if params:
         url += ("&" if "?" in url else "?") + urllib.parse.urlencode(params)
     last = None
@@ -82,7 +82,7 @@ def http_get(url, params=None, tries=3):
             req = urllib.request.Request(url, headers={
                 "User-Agent": "Mozilla/5.0 (compatible; well-being-index/1.0)",
                 "Accept": "application/json, text/csv, */*"})
-            with urllib.request.urlopen(req, timeout=40) as r:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
                 return r.read().decode("utf-8")
         except Exception as e:  # noqa: BLE001
             last = e
@@ -144,28 +144,33 @@ def pick(d, name):
 
 # ----------------------------------------------------------------- FRED
 def fetch_fred(series_id):
+    """FRED API when FRED_API_KEY is set; otherwise the public CSV download.
+
+    The CSV download often times out from cloud servers such as GitHub's, so the
+    daily job needs the key (repository secret FRED_API_KEY).
+    """
     obs = []
-    try:
-        txt = http_get("https://fred.stlouisfed.org/graph/fredgraph.csv",
-                       {"id": series_id, "cosd": "2015-01-01"})
-        for row in csv.reader(io.StringIO(txt)):
-            if len(row) < 2 or not re.match(r"\d{4}-\d{2}-\d{2}", row[0]):
-                continue
-            try:
-                obs.append([row[0], float(row[1])])
-            except ValueError:
-                pass
-    except Exception as e:  # noqa: BLE001
-        key = os.environ.get("FRED_API_KEY")
-        if not key:
-            raise
-        print("fredgraph failed (%s); using the FRED API" % e, file=sys.stderr)
+    key = os.environ.get("FRED_API_KEY")
+    if key:
         js = get_json("https://api.stlouisfed.org/fred/series/observations",
                       {"series_id": series_id, "api_key": key, "file_type": "json",
                        "observation_start": "2015-01-01"})
         for o in js.get("observations", []):
             try:
                 obs.append([o["date"], float(o["value"])])
+            except ValueError:
+                pass
+    else:
+        try:
+            txt = http_get("https://fred.stlouisfed.org/graph/fredgraph.csv",
+                           {"id": series_id, "cosd": "2015-01-01"}, tries=1, timeout=20)
+        except Exception:  # noqa: BLE001
+            raise RuntimeError("FRED did not respond and no FRED_API_KEY is set")
+        for row in csv.reader(io.StringIO(txt)):
+            if len(row) < 2 or not re.match(r"\d{4}-\d{2}-\d{2}", row[0]):
+                continue
+            try:
+                obs.append([row[0], float(row[1])])
             except ValueError:
                 pass
     if not obs:
@@ -284,12 +289,14 @@ def fetch_polymarket():
 
 
 def implied_12m(contracts):
-    """Roll year-specific contracts into one 12-month recession probability.
+    """Blend year-specific contracts into one annualized recession probability.
 
     A 'recession in 2027' contract covers a shrinking window as 2027 goes on, so
-    its price falls for mechanical reasons. Each day we take the nearest contract
-    that still has six months of exposure left and restate its price as a
-    constant-hazard 12-month probability: 1 - (1 - p) ** (12 / months_left).
+    its price falls for mechanical reasons. Each contract's price is restated as
+    a constant-hazard annual probability, 1 - (1 - p) ** (12 / months_left), and
+    contracts are cross-faded: full weight with nine or more months of exposure
+    left, fading to zero at three months, so the series does not jump when one
+    contract hands over to the next.
     """
     series, used = {}, {}
     hists = [(c, {s2d(d): p for d, p in c["history"]}) for c in contracts]
@@ -308,14 +315,17 @@ def implied_12m(contracts):
             m_left = months_between(start, end)
             if m_left < 1:
                 continue
-            options.append((m_left, c, seen[1]))
+            p = min(max(seen[1], 0.001), 0.999)
+            annual = 1 - (1 - p) ** (12.0 / m_left)
+            weight = min(max((m_left - 3.0) / 6.0, 0.0), 1.0)
+            options.append((weight, m_left, annual, c))
         if not options:
             continue
-        ok = [o for o in options if o[0] >= 6]
-        m_left, c, p = min(ok, key=lambda o: o[0]) if ok else max(options, key=lambda o: o[0])
-        p = min(max(p, 0.001), 0.999)
-        series[day] = 1 - (1 - p) ** (12.0 / m_left)
-        used[day] = c["ticker"]
+        if sum(o[0] for o in options) <= 0:
+            options = [(1.0,) + max(options, key=lambda o: o[1])[1:]]
+        wsum = sum(o[0] for o in options)
+        series[day] = sum(o[0] * o[2] for o in options) / wsum
+        used[day] = max(options, key=lambda o: o[0])[3]["ticker"]
     return series, used
 
 
@@ -477,21 +487,22 @@ def main():
     cache = prev.get("raw", {})
     raw = {}
 
-    def load(key, fn):
+    def load(key, name, fn):
         try:
             raw[key] = fn()
             print("ok  %-22s" % key)
         except Exception as e:  # noqa: BLE001
+            print("FAILED %s: %s" % (key, e), file=sys.stderr)
             if key in cache:
                 raw[key] = cache[key]
-                warn("%s could not be refreshed (%s); showing the last saved copy" % (key, e))
+                warn("%s could not be refreshed today; showing the last saved readings." % name)
             else:
-                warn("%s unavailable: %s" % (key, e))
+                warn("%s could not be loaded and is left out." % name)
 
     for s in FRED_SERIES:
-        load("fred:" + s["fred"], lambda s=s: fetch_fred(s["fred"]))
-    load("kalshi", fetch_kalshi)
-    load("polymarket", fetch_polymarket)
+        load("fred:" + s["fred"], s["label"] + " (FRED)", lambda s=s: fetch_fred(s["fred"]))
+    load("kalshi", "Kalshi recession contracts", fetch_kalshi)
+    load("polymarket", "Polymarket recession contracts", fetch_polymarket)
 
     comps = {}
 
@@ -539,7 +550,7 @@ def main():
         pts = [[d2s(d), round(daily[d], 2)] for d in sorted(daily)]
         add(key + "_recession",
             {"group": "markets", "direction": -1, "unit": "percent",
-             "label": "%s: Recession Odds, Next 12 Months" % name,
+             "label": "%s: Recession Odds, Annualized" % name,
              "source": name, "source_url": contracts[-1].get("url", "")},
             daily, pts)
         market_detail.append({
