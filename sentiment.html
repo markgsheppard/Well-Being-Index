@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Public Sentiment on the Economy | Economic Well-Being Index</title>
+    <meta name="description" content="A running average of how Americans feel about the economy, combining consumer surveys, polls and prediction markets.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #ffffff;
+            --paper: #f8f8f8;
+            --ink: #0f1115;
+            --ink-soft: #5b6068;
+            --ink-faint: #9aa0a8;
+            --line: #e7e8ea;
+            --series-1: #257de0;
+            --series-2: #f47230;
+            --series-3: #00b894;
+            --dot: #c3c7cd;
+            --sans: 'Hanken Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            --display: 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: var(--sans);
+            background: var(--bg);
+            color: var(--ink);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .wrap { max-width: 1180px; margin: 0 auto; padding: 0 2rem; }
+
+        header.site {
+            border-bottom: 1px solid var(--line);
+            position: sticky; top: 0; z-index: 40;
+            background: rgba(255,255,255,.82);
+            backdrop-filter: saturate(180%) blur(14px);
+            -webkit-backdrop-filter: saturate(180%) blur(14px);
+        }
+        .site .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+        .brand {
+            font-family: Helvetica, 'Helvetica Neue', Arial, sans-serif;
+            font-weight: 600; font-size: 16px; letter-spacing: -0.01em;
+            color: var(--ink); text-decoration: none; transition: opacity .2s;
+        }
+        .brand:hover { opacity: .6; }
+        .site-nav { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; justify-content: center; }
+        .site-nav a {
+            font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+            color: var(--ink-faint); text-decoration: none; transition: color .15s;
+        }
+        .site-nav a:hover { color: var(--ink-soft); }
+        .site-nav a.is-on { color: var(--ink); }
+
+        .masthead { padding-top: 26px; padding-bottom: 6px; }
+        .eyebrow {
+            font-size: 11px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase;
+            color: var(--ink-faint); margin-bottom: 8px;
+        }
+        h1.title {
+            font-family: var(--display); font-weight: 800;
+            font-size: clamp(26px, 4.4vw, 48px); line-height: 1.0; letter-spacing: -0.03em;
+        }
+        .subtitle { margin-top: 10px; max-width: 640px; font-size: 14px; line-height: 1.45; color: var(--ink-soft); }
+        .stamp { color: var(--ink-faint); white-space: nowrap; }
+
+        .topline {
+            display: flex; align-items: flex-end; gap: 28px; flex-wrap: wrap;
+            padding: 22px 0 6px;
+        }
+        .big {
+            font-family: var(--display); font-weight: 800; font-size: clamp(56px, 9vw, 96px);
+            line-height: .9; letter-spacing: -0.04em; font-variant-numeric: tabular-nums;
+        }
+        .big-side { padding-bottom: 6px; }
+        .verdict { font-family: var(--display); font-weight: 700; font-size: clamp(16px, 2vw, 22px); letter-spacing: -0.02em; }
+        .delta { margin-top: 4px; font-size: 13.5px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+        .bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin: 22px 0 6px; }
+        h2 { font-family: var(--display); font-weight: 700; font-size: clamp(20px, 2.6vw, 26px); letter-spacing: -0.02em; }
+        .section { padding: 26px 0 8px; border-top: 1px solid var(--line); margin-top: 30px; }
+        .section > p.lede { margin-top: 6px; max-width: 700px; font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+
+        .segmented { display: inline-flex; background: #f0f1f2; border-radius: 999px; padding: 3px; gap: 2px; }
+        .segmented button {
+            border: 0; background: transparent; font-family: var(--sans);
+            font-size: 12.5px; font-weight: 600; color: var(--ink-soft);
+            padding: 7px 15px; border-radius: 999px; cursor: pointer;
+        }
+        .segmented button[aria-pressed="true"] {
+            background: #fff; color: var(--ink);
+            box-shadow: 0 1px 2px rgba(0,0,0,.10), 0 0 0 .5px rgba(0,0,0,.04);
+        }
+
+        .chart { position: relative; cursor: default; }
+        .chart svg { display: block; width: 100%; height: auto; overflow: visible; cursor: default; }
+        .chart .tick text, .chart .lbl { font-family: var(--sans); font-size: 11px; fill: var(--ink-faint); }
+        .chart .end-lbl { font-family: var(--sans); font-size: 11.5px; font-weight: 600; fill: var(--ink-soft); }
+        .chart .grid line { stroke: var(--line); }
+        .chart .domain { display: none; }
+
+        .legend { display: flex; gap: 18px; flex-wrap: wrap; margin: 10px 0 2px; font-size: 12.5px; color: var(--ink-soft); }
+        .legend span { display: inline-flex; align-items: center; gap: 7px; }
+        .legend i { display: inline-block; width: 16px; height: 0; border-top: 2px solid; }
+        .legend i.dot { width: 7px; height: 7px; border: 0; border-radius: 50%; background: var(--dot); }
+
+        .tip {
+            position: absolute; pointer-events: none; z-index: 5; min-width: 150px;
+            background: #fff; border: 1px solid var(--line); border-radius: 8px;
+            box-shadow: 0 6px 20px rgba(15,17,21,.10); padding: 9px 11px; font-size: 12.5px;
+            opacity: 0; transition: opacity .12s; cursor: default;
+        }
+        .tip .t-date { font-size: 11px; color: var(--ink-faint); margin-bottom: 5px; }
+        .tip .t-row { display: flex; align-items: center; gap: 7px; white-space: nowrap; line-height: 1.55; }
+        .tip .t-row i { width: 12px; border-top: 2px solid; flex: none; }
+        .tip .t-row b { font-weight: 700; font-variant-numeric: tabular-nums; }
+        .tip .t-row span { color: var(--ink-soft); }
+
+        .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 34px 40px; margin-top: 22px; }
+        .card h3 { font-family: var(--display); font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
+        .card .now { margin-top: 6px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+        .card .now b { font-family: var(--display); font-weight: 800; font-size: 30px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+        .card .now span { font-size: 12.5px; color: var(--ink-faint); }
+        .card .src { margin-top: 6px; font-size: 12px; color: var(--ink-faint); line-height: 1.45; }
+        .card .src a, .method a, .tbl a { color: var(--ink-soft); }
+        .card .flag { color: var(--ink-soft); font-weight: 600; }
+
+        .tbl-wrap { overflow-x: auto; margin-top: 16px; }
+        table.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+        .tbl th {
+            text-align: left; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+            color: var(--ink-faint); padding: 8px 10px 8px 0; border-bottom: 1px solid var(--line); white-space: nowrap;
+        }
+        .tbl td { padding: 8px 10px 8px 0; border-bottom: 1px solid #f1f2f3; white-space: nowrap; }
+        .tbl .num { text-align: right; }
+        .more { margin-top: 12px; border: 0; background: none; font-family: var(--sans); font-size: 12.5px; font-weight: 600; color: var(--ink-soft); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+        .method { max-width: 760px; font-size: 14px; line-height: 1.6; color: var(--ink-soft); }
+        .method p, .method ul { margin-top: 10px; }
+        .method ul { padding-left: 18px; }
+        .method b { color: var(--ink); font-weight: 600; }
+        .warn { margin-top: 14px; font-size: 12.5px; color: var(--ink-soft); background: var(--paper); padding: 10px 12px; border-radius: 6px; }
+        .empty { padding: 60px 0; color: var(--ink-soft); font-size: 15px; }
+
+        footer { background: var(--paper); color: #777; padding: 2rem 0; margin-top: 4rem; font-size: 0.75rem; line-height: 1.5; }
+        footer a { color: #777; text-decoration: none; }
+        footer a:hover { color: #333; }
+
+        @media (max-width: 820px) {
+            .cards { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 720px) {
+            .site .wrap { height: auto; padding-top: 10px; padding-bottom: 10px; flex-direction: column; gap: 10px; }
+            .wrap { padding: 0 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+    <header class="site">
+        <div class="wrap">
+            <a class="brand" href="https://www.markgsheppard.com/" target="_blank" rel="noopener">Mark G. Sheppard</a>
+            <nav class="site-nav" aria-label="Pages">
+                <a href="index.html">Index</a>
+                <a href="sentiment.html" class="is-on" aria-current="page">Sentiment</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <section class="masthead">
+            <p class="eyebrow">Economic Well-Being Index</p>
+            <h1 class="title">Public Sentiment on the Economy</h1>
+            <p class="subtitle">A running average of how Americans say they feel about the economy, built from consumer surveys, polls and prediction markets. <span class="stamp" id="stamp"></span></p>
+        </section>
+
+        <div id="app"><p class="empty">Loading the latest data…</p></div>
+    </main>
+
+    <footer>
+        <div class="wrap">
+            <p>365 5th Ave, New York, NY 10016 · msheppard@gradcenter.cuny.edu</p>
+            <p>Copyright © 2026, Design and Visualizations by <a href="http://www.markgsheppard.com" target="_blank" rel="noopener">Mark G. Sheppard</a>.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+    <script>
+    (function () {
+        'use strict';
+        var app = document.getElementById('app');
+        var parse = d3.utcParse('%Y-%m-%d');
+        var fmtDate = d3.utcFormat('%b %-d, %Y');
+        var fmtShort = d3.utcFormat('%b %-d');
+        var RANGES = [['3M', 92], ['6M', 183], ['1Y', 366], ['All', null]];
+        var range = 'All';
+        var charts = [];
+        var DATA = null;
+
+        function el(tag, cls, text) {
+            var n = document.createElement(tag);
+            if (cls) n.className = cls;
+            if (text != null) n.textContent = text;
+            return n;
+        }
+        function fmtVal(v, unit, signed) {
+            if (v == null || isNaN(v)) return '–';
+            var s = unit === 'percent' ? v.toFixed(1) + '%' : (unit === 'points' ? v.toFixed(1) : v.toFixed(1));
+            if (unit === 'points' || signed) s = (v > 0 ? '+' : (v < 0 ? '−' : '')) + s.replace('-', '');
+            else s = s.replace('-', '−');
+            return s;
+        }
+        function cutoff(last) {
+            var days = RANGES.filter(function (r) { return r[0] === range; })[0][1];
+            return days == null ? null : new Date(last.getTime() - days * 864e5);
+        }
+
+        /* One reusable line chart: shared crosshair, every series in one tooltip. */
+        function lineChart(host, cfg) {
+            var box = el('div', 'chart');
+            host.appendChild(box);
+            var tip = el('div', 'tip');
+            box.appendChild(tip);
+            var H = cfg.height || 240, M = { t: 12, r: cfg.right || 54, b: 24, l: 38 };
+
+            function draw() {
+                var W = Math.max(300, box.clientWidth);
+                d3.select(box).select('svg').remove();
+                var svg = d3.select(box).insert('svg', ':first-child')
+                    .attr('viewBox', '0 0 ' + W + ' ' + H).attr('role', 'img').attr('aria-label', cfg.title || 'Chart');
+                var last = d3.max(cfg.series, function (s) { return d3.max(s.points, function (p) { return p[0]; }); });
+                var cut = cutoff(DATA.lastDate);
+                var series = cfg.series.map(function (s) {
+                    return Object.assign({}, s, { pts: s.points.filter(function (p) { return !cut || p[0] >= cut; }) });
+                });
+                var dots = (cfg.dots || []).filter(function (p) { return !cut || p[0] >= cut; });
+                var all = d3.merge(series.map(function (s) { return s.pts; })).concat(dots);
+                if (!all.length) { svg.append('text').attr('class', 'lbl').attr('x', M.l).attr('y', 40).text('No readings in this period.'); return; }
+                var x0 = cut || d3.min(all, function (p) { return p[0]; });
+                var x = d3.scaleUtc().domain([x0, DATA.lastDate]).range([M.l, W - M.r]);
+                var ext = d3.extent(all, function (p) { return p[1]; });
+                if (cfg.baseline != null) { ext[0] = Math.min(ext[0], cfg.baseline); ext[1] = Math.max(ext[1], cfg.baseline); }
+                var pad = (ext[1] - ext[0]) * 0.12 || 1;
+                var lo = ext[0] - pad;
+                if (cfg.floor != null) lo = Math.max(cfg.floor, lo);
+                var y = d3.scaleLinear().domain([lo, ext[1] + pad]).nice(5).range([H - M.b, M.t]);
+
+                svg.append('g').attr('class', 'grid').attr('transform', 'translate(' + M.l + ',0)')
+                    .call(d3.axisLeft(y).ticks(5).tickSize(-(W - M.l - M.r)).tickFormat(cfg.tick || d3.format('~g')))
+                    .call(function (g) { g.selectAll('text').attr('class', 'lbl').attr('x', -8); g.selectAll('.tick').attr('class', 'tick'); });
+                svg.append('g').attr('transform', 'translate(0,' + (H - M.b) + ')')
+                    .call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 130))).tickSize(0).tickPadding(9)
+                        .tickFormat(function (d) { return d.getUTCMonth() === 0 ? d3.utcFormat('%Y')(d) : d3.utcFormat('%b')(d); }));
+                if (cfg.baseline != null) {
+                    svg.append('line').attr('x1', M.l).attr('x2', W - M.r).attr('y1', y(cfg.baseline)).attr('y2', y(cfg.baseline))
+                        .attr('stroke', '#b9bdc4').attr('stroke-width', 1);
+                    if (cfg.baselineLabel) svg.append('text').attr('class', 'lbl').attr('x', M.l + 4).attr('y', y(cfg.baseline) - 5).text(cfg.baselineLabel);
+                }
+                svg.append('g').selectAll('circle').data(dots).join('circle')
+                    .attr('cx', function (p) { return x(p[0]); }).attr('cy', function (p) { return y(p[1]); })
+                    .attr('r', 3).attr('fill', 'var(--dot)').attr('fill-opacity', .75);
+
+                var line = d3.line().x(function (p) { return x(p[0]); }).y(function (p) { return y(p[1]); });
+                if (cfg.step) line.curve(d3.curveStepAfter);
+                var ends = [];
+                series.forEach(function (s) {
+                    if (!s.pts.length) return;
+                    var pts = s.pts.slice();
+                    if (cfg.step && s.carryTo && s.carryTo > pts[pts.length - 1][0]) pts.push([s.carryTo, pts[pts.length - 1][1]]);
+                    svg.append('path').attr('d', line(pts)).attr('fill', 'none').attr('stroke', s.color)
+                        .attr('stroke-width', s.thin ? 1 : 2).attr('stroke-opacity', s.thin ? .35 : 1)
+                        .attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round');
+                    if (s.thin) return;
+                    var e = pts[pts.length - 1];
+                    svg.append('circle').attr('cx', x(e[0])).attr('cy', y(e[1])).attr('r', 4).attr('fill', s.color).attr('stroke', '#fff').attr('stroke-width', 2);
+                    ends.push({ y: y(e[1]), x: x(e[0]), text: (cfg.fmt || String)(e[1]) });
+                });
+                ends.sort(function (a, b) { return a.y - b.y; });
+                for (var i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 13) ends[i].y = ends[i - 1].y + 13;
+                ends.forEach(function (e) {
+                    svg.append('text').attr('class', 'end-lbl').attr('x', e.x + 9).attr('y', e.y + 4).text(e.text);
+                });
+
+                var hair = svg.append('line').attr('y1', M.t).attr('y2', H - M.b).attr('stroke', '#9aa0a8').attr('stroke-width', 1).style('opacity', 0);
+                var marks = svg.append('g');
+                var bis = d3.bisector(function (p) { return p[0]; }).center;
+                function move(ev) {
+                    var px = d3.pointer(ev, svg.node())[0];
+                    var date = x.invert(Math.max(M.l, Math.min(W - M.r, px)));
+                    var rows = [], snap = null;
+                    series.forEach(function (s) {
+                        if (s.thin || !s.pts.length) return;
+                        var p;
+                        if (cfg.step) {
+                            var i = d3.bisector(function (q) { return q[0]; }).right(s.pts, date) - 1;
+                            p = i >= 0 ? s.pts[i] : null;
+                        } else {
+                            p = s.pts[bis(s.pts, date)];
+                            if (p && Math.abs(p[0] - date) > 12 * 864e5) p = null;
+                        }
+                        if (!p) return;
+                        if (!snap || Math.abs(p[0] - date) < Math.abs(snap - date)) snap = p[0];
+                        rows.push({ s: s, p: p });
+                    });
+                    if (!rows.length) { leave(); return; }
+                    var sx = cfg.step ? x(date) : x(snap);
+                    hair.attr('x1', sx).attr('x2', sx).style('opacity', 1);
+                    marks.selectAll('circle').data(rows).join('circle')
+                        .attr('cx', function (r) { return cfg.step ? sx : x(r.p[0]); }).attr('cy', function (r) { return y(r.p[1]); })
+                        .attr('r', 4).attr('fill', function (r) { return r.s.color; }).attr('stroke', '#fff').attr('stroke-width', 2);
+                    tip.textContent = '';
+                    tip.appendChild(el('div', 't-date', cfg.step ? (cfg.stepLabel || 'Reading of ') + fmtDate(rows[0].p[0]) : fmtDate(snap)));
+                    rows.forEach(function (r) {
+                        var row = el('div', 't-row');
+                        var key = el('i'); key.style.borderTopColor = r.s.color;
+                        row.appendChild(key);
+                        row.appendChild(el('b', null, (cfg.fmt || String)(r.p[1])));
+                        row.appendChild(el('span', null, r.s.name));
+                        tip.appendChild(row);
+                    });
+                    var scale = box.clientWidth / W;
+                    var left = sx * scale + 14;
+                    if (left + tip.offsetWidth > box.clientWidth) left = sx * scale - tip.offsetWidth - 14;
+                    tip.style.left = Math.max(0, left) + 'px';
+                    tip.style.top = '8px';
+                    tip.style.opacity = 1;
+                }
+                function leave() { hair.style('opacity', 0); marks.selectAll('circle').remove(); tip.style.opacity = 0; }
+                svg.append('rect').attr('x', M.l).attr('y', 0).attr('width', W - M.l - M.r).attr('height', H)
+                    .attr('fill', 'transparent').style('cursor', 'default')
+                    .on('pointermove', move).on('pointerleave', leave);
+            }
+            charts.push(draw);
+            draw();
+        }
+
+        function pts(arr) { return arr.map(function (p) { return [parse(p[0]), +p[1]]; }); }
+        function legend(host, items) {
+            var lg = el('div', 'legend');
+            items.forEach(function (it) {
+                var s = el('span');
+                var i = el('i', it.dot ? 'dot' : null);
+                if (!it.dot) i.style.borderTopColor = it.color;
+                s.appendChild(i);
+                s.appendChild(document.createTextNode(it.name));
+                lg.appendChild(s);
+            });
+            host.appendChild(lg);
+        }
+
+        function render(data) {
+            DATA = data;
+            app.textContent = '';
+            charts = [];
+            var comp = data.composite.map(function (r) { return { d: parse(r.d), raw: r.raw, avg: r.avg }; });
+            if (!comp.length) { app.appendChild(el('p', 'empty', 'No data has been published yet.')); return; }
+            data.lastDate = comp[comp.length - 1].d;
+            var since = fmtDate(parse(data.baseline_start));
+            document.getElementById('stamp').textContent = 'Updated ' + fmtDate(new Date(data.updated)) + '.';
+
+            /* topline */
+            var now = comp[comp.length - 1];
+            var prior = null;
+            for (var i = comp.length - 1; i >= 0; i--) if ((now.d - comp[i].d) / 864e5 >= 30) { prior = comp[i]; break; }
+            var top = el('section', 'topline');
+            top.appendChild(el('div', 'big', now.avg.toFixed(1)));
+            var side = el('div', 'big-side');
+            var gap = now.avg - 100;
+            side.appendChild(el('p', 'verdict', Math.abs(gap) < 0.5 ? 'About average'
+                : Math.abs(gap).toFixed(1) + ' points ' + (gap < 0 ? 'below' : 'above') + ' average'));
+            side.appendChild(el('p', 'delta', '100 = the average since ' + since + '.' +
+                (prior ? ' ' + fmtVal(now.avg - prior.avg, 'index', true) + ' over the past 30 days.' : '')));
+            top.appendChild(side);
+            app.appendChild(top);
+
+            /* range control + composite */
+            var bar = el('div', 'bar');
+            bar.appendChild(el('h2', null, 'Sentiment average'));
+            var seg = el('div', 'segmented');
+            seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Time range');
+            RANGES.forEach(function (r) {
+                var b = el('button', null, r[0]);
+                b.type = 'button';
+                b.setAttribute('aria-pressed', String(r[0] === range));
+                b.addEventListener('click', function () {
+                    range = r[0];
+                    Array.prototype.forEach.call(seg.children, function (c) { c.setAttribute('aria-pressed', String(c === b)); });
+                    charts.forEach(function (d) { d(); });
+                });
+                seg.appendChild(b);
+            });
+            bar.appendChild(seg);
+            app.appendChild(bar);
+            var f1 = function (v) { return v.toFixed(1); };
+            lineChart(app, {
+                title: 'Composite sentiment index', height: 340, baseline: 100, baselineLabel: 'Average', fmt: f1,
+                series: [
+                    { name: 'Daily value', color: 'var(--series-1)', thin: true, points: comp.map(function (r) { return [r.d, r.raw]; }) },
+                    { name: data.settings.trend_days + '-day average', color: 'var(--series-1)', points: comp.map(function (r) { return [r.d, r.avg]; }) }
+                ]
+            });
+
+            /* by source type */
+            var colors = { surveys: 'var(--series-1)', polls: 'var(--series-2)', markets: 'var(--series-3)' };
+            var sec = el('section', 'section');
+            sec.appendChild(el('h2', null, 'By type of source'));
+            sec.appendChild(el('p', 'lede', 'The same scale, split into its three parts. Each part counts equally in the average on days when it has data.'));
+            var order = ['surveys', 'polls', 'markets'];
+            var gs = data.groups.slice().sort(function (a, b) { return order.indexOf(a.id) - order.indexOf(b.id); }).map(function (g) { return { name: g.label, color: colors[g.id] || '#666', points: pts(g.series) }; });
+            legend(sec, gs);
+            app.appendChild(sec);
+            lineChart(sec, { title: 'Sentiment by type of source', height: 280, baseline: 100, fmt: f1, series: gs });
+
+            /* components */
+            var sec2 = el('section', 'section');
+            sec2.appendChild(el('h2', null, 'What goes into it'));
+            sec2.appendChild(el('p', 'lede', 'Each source in its own units.'));
+            var grid = el('div', 'cards');
+            sec2.appendChild(grid);
+            app.appendChild(sec2);
+            var byId = {};
+            data.components.forEach(function (c) { byId[c.id] = c; });
+
+            function card(title, comps, cfg) {
+                comps = comps.filter(Boolean);
+                if (!comps.length) return;
+                var c = el('div', 'card');
+                c.appendChild(el('h3', null, title));
+                var nowRow = el('div', 'now');
+                comps.forEach(function (k) {
+                    nowRow.appendChild(el('b', null, fmtVal(k.latest.v, k.unit)));
+                    nowRow.appendChild(el('span', null, (comps.length > 1 ? k.source + ', ' : '') + fmtDate(parse(k.latest.d))));
+                });
+                c.appendChild(nowRow);
+                if (cfg.legend) legend(c, cfg.legend);
+                grid.appendChild(c);
+                lineChart(c, Object.assign({ title: title, height: 210 }, cfg));
+                var src = el('p', 'src');
+                comps.forEach(function (k, i) {
+                    if (i) src.appendChild(document.createTextNode(' · '));
+                    if (k.source_url) {
+                        var a = el('a', null, k.source); a.href = k.source_url; a.target = '_blank'; a.rel = 'noopener';
+                        src.appendChild(a);
+                    } else src.appendChild(document.createTextNode(k.source));
+                });
+                src.appendChild(document.createTextNode('. ' + (cfg.note || '')));
+                var out = comps.filter(function (k) { return !k.in_index_today; });
+                if (out.length) src.appendChild(el('span', 'flag', ' Not in today’s average: the latest reading is more than ' + data.settings.max_stale_days + ' days old.'));
+                c.appendChild(src);
+            }
+            function stepCard(id, note, fmt) {
+                var k = byId[id];
+                if (!k) return;
+                var p = pts(k.series);
+                var carry = k.in_index_today ? data.lastDate : new Date(Math.min(+data.lastDate, +p[p.length - 1][0] + data.settings.max_stale_days * 864e5));
+                card(k.label, [k], { step: true, fmt: fmt, note: note,
+                    series: [{ name: k.label, color: 'var(--series-1)', points: p, carryTo: carry }] });
+            }
+            stepCard('umich_sentiment', 'Monthly survey; higher means more confident.', f1);
+            stepCard('gallup_eci', 'Monthly survey on a scale from −100 to +100.', function (v) { return fmtVal(v, 'index'); });
+            stepCard('umich_inflation_exp', 'Median expected price change over the next year; counted as negative for sentiment.', function (v) { return v.toFixed(1) + '%'; });
+
+            var ea = byId.econ_approval;
+            if (ea) {
+                card(ea.label, [ea], {
+                    fmt: function (v) { return fmtVal(v, 'points'); }, baseline: 0,
+                    dots: data.polls.map(function (p) { return [parse(p.end), p.approve - p.disapprove]; }),
+                    legend: [{ name: 'Poll average', color: 'var(--series-2)' }, { name: 'Individual poll', dot: true }],
+                    series: [{ name: 'Poll average', color: 'var(--series-2)', points: pts(ea.series) }],
+                    note: 'Approve minus disapprove, weighted toward recent and larger polls.'
+                });
+            }
+            var mk = [['kalshi_recession', 'Kalshi', 'var(--series-3)'], ['polymarket_recession', 'Polymarket', 'var(--series-1)']]
+                .filter(function (m) { return byId[m[0]]; });
+            if (mk.length) {
+                card('Recession Odds, Next 12 Months', mk.map(function (m) { return byId[m[0]]; }), {
+                    fmt: function (v) { return v.toFixed(0) + '%'; }, tick: function (v) { return v + '%'; }, floor: 0,
+                    legend: mk.map(function (m) { return { name: m[1], color: m[2] }; }),
+                    series: mk.map(function (m) { return { name: m[1], color: m[2], points: pts(byId[m[0]].series) }; }),
+                    note: 'Contract prices restated as a 12-month probability; counted as negative for sentiment.'
+                });
+            }
+
+            /* poll table */
+            var sec3 = el('section', 'section');
+            sec3.appendChild(el('h2', null, 'Latest polls'));
+            sec3.appendChild(el('p', 'lede', 'National polls asking whether people approve of the president’s handling of the economy.'));
+            var wrap = el('div', 'tbl-wrap');
+            var table = el('table', 'tbl');
+            var hr = el('tr');
+            [['Pollster'], ['Dates'], ['Sample', 1], ['Approve', 1], ['Disapprove', 1], ['Net', 1]].forEach(function (h) {
+                hr.appendChild(el('th', h[1] ? 'num' : null, h[0]));
+            });
+            var thead = el('thead'); thead.appendChild(hr); table.appendChild(thead);
+            var tb = el('tbody'); table.appendChild(tb);
+            var polls = data.polls.slice().sort(function (a, b) { return a.end < b.end ? 1 : (a.end > b.end ? -1 : 0); });
+            var shown = 15;
+            function rows() {
+                tb.textContent = '';
+                polls.slice(0, shown).forEach(function (p) {
+                    var tr = el('tr');
+                    var name = el('td');
+                    if (p.source) { var a = el('a', null, p.pollster); a.href = p.source; a.target = '_blank'; a.rel = 'noopener'; name.appendChild(a); }
+                    else name.textContent = p.pollster;
+                    tr.appendChild(name);
+                    tr.appendChild(el('td', null, fmtShort(parse(p.start)) + ' – ' + fmtShort(parse(p.end))));
+                    tr.appendChild(el('td', 'num', (p.n ? d3.format(',')(p.n) + ' ' : '') + p.pop));
+                    tr.appendChild(el('td', 'num', p.approve + '%'));
+                    tr.appendChild(el('td', 'num', p.disapprove + '%'));
+                    tr.appendChild(el('td', 'num', fmtVal(p.approve - p.disapprove, 'points').replace('.0', '')));
+                    tb.appendChild(tr);
+                });
+            }
+            rows();
+            wrap.appendChild(table);
+            sec3.appendChild(wrap);
+            if (polls.length > shown) {
+                var more = el('button', 'more', 'Show all ' + polls.length + ' polls');
+                more.type = 'button';
+                more.addEventListener('click', function () { shown = polls.length; rows(); more.remove(); });
+                sec3.appendChild(more);
+            }
+            app.appendChild(sec3);
+
+            /* method */
+            var sec4 = el('section', 'section');
+            sec4.appendChild(el('h2', null, 'How the average works'));
+            var m = el('div', 'method');
+            function para(html) { var p = el('p'); p.innerHTML = html; m.appendChild(p); }
+            para('The sources measure different things on different scales, so each one is first restated as how far it sits from its own average since ' + since + ', in standard deviations. Sources where a higher number signals worse sentiment (expected inflation, recession odds) are flipped. The restated sources are averaged within each type, the three types are averaged with equal weight, and the result is put on a scale where <b>100 is the average since ' + since + '</b> and 10 points is one standard deviation of a typical source. The headline line is a ' + data.settings.trend_days + '-day trailing average.');
+            var ul = el('ul');
+            [
+                '<b>Consumer surveys.</b> Monthly readings carried forward until the next one arrives, for up to ' + data.settings.max_stale_days + ' days.',
+                '<b>Polls.</b> Each day’s average uses only polls finished by that day. A poll’s weight halves every ' + data.settings.poll_half_life + ' days, rises with the square root of its sample size, and is reduced when the same pollster has several polls in the window. Polls drop out after ' + data.settings.poll_window + ' days.',
+                '<b>Prediction markets.</b> Recession contracts cover a fixed calendar period, so their prices fall as the period runs out. Each day the nearest contract with at least six months left is restated as a constant 12-month probability, then smoothed over ' + data.settings.market_smooth_days + ' days.',
+                '<b>Shorter histories.</b> A source that covers less than 60% of the period since ' + since + ' is joined at the level the longer-running sources showed when it begins, so adding it does not shift the average.'
+            ].forEach(function (t) { var li = el('li'); li.innerHTML = t; ul.appendChild(li); });
+            m.appendChild(ul);
+            para('Poll figures are compiled by hand in <a href="data/polls.csv">polls.csv</a>; everything else refreshes automatically once a day. The combined file is <a href="data/sentiment.json">sentiment.json</a>.');
+            sec4.appendChild(m);
+            if (data.warnings && data.warnings.length) {
+                var w = el('p', 'warn', 'Notes from the latest update: ' + data.warnings.join(' · '));
+                sec4.appendChild(w);
+            }
+            app.appendChild(sec4);
+        }
+
+        var timer;
+        window.addEventListener('resize', function () {
+            clearTimeout(timer);
+            timer = setTimeout(function () { charts.forEach(function (d) { d(); }); }, 120);
+        });
+
+        fetch('data/sentiment.json', { cache: 'no-store' })
+            .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+            .then(render)
+            .catch(function (e) {
+                app.textContent = '';
+                app.appendChild(el('p', 'empty', 'The data file is not available yet. It is created by the daily update job.'));
+                console.error(e);
+            });
+    })();
+    </script>
+</body>
+</html>

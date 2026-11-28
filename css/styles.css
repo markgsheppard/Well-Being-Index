@@ -1,4 +1,4 @@
-* {
+        * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
@@ -10,36 +10,78 @@
             color: #333;
         }
 
-        .navbar {
-            background-color: white;
-            padding: 1rem 2rem;
+        .wrap {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        header.site {
+            border-bottom: 1px solid #e7e8ea;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(255,255,255,.82);
+            backdrop-filter: saturate(180%) blur(14px);
+            -webkit-backdrop-filter: saturate(180%) blur(14px);
+        }
+
+        .site .wrap {
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            justify-content: space-between;
+            height: 60px;
         }
 
-        .nav-brand h1 {
-            font-size: 1.25rem;
+        .brand {
+            font-family: Helvetica, 'Helvetica Neue', Arial, sans-serif;
             font-weight: 600;
-            color: #333;
-        }
-
-        .nav-menu {
-            list-style: none;
-            display: flex;
-            gap: 2rem;
-        }
-
-        .nav-menu a {
+            font-size: 16px;
+            letter-spacing: -0.01em;
+            color: #0f1115;
             text-decoration: none;
-            color: #999;
-            font-size: 0.85rem;
-            transition: color 0.3s;
+            transition: opacity .2s;
         }
 
-        .nav-menu a:hover {
-            color: #333;
+        .brand:hover {
+            opacity: .6;
+        }
+
+        .site-nav {
+            display: flex;
+            gap: 22px;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .site-nav a {
+            font-family: 'Hanken Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: #9aa0a8;
+            text-decoration: none;
+            transition: color .15s;
+        }
+
+        .site-nav a:hover {
+            color: #5b6068;
+        }
+
+        .masthead {
+            padding-top: 26px;
+            padding-bottom: 22px;
+        }
+
+        h1.title {
+            font-family: 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-weight: 800;
+            font-size: clamp(26px, 4.4vw, 48px);
+            line-height: 1.0;
+            letter-spacing: -0.03em;
+            color: #0f1115;
         }
 
         .hero {
@@ -231,15 +273,21 @@
         }
 
         @media (max-width: 768px) {
-            .navbar {
+            .site .wrap {
+                height: auto;
+                padding-top: 10px;
+                padding-bottom: 10px;
                 flex-direction: column;
-                gap: 1rem;
+                gap: 10px;
             }
-            
-            .nav-menu {
-                flex-direction: column;
-                gap: 0.5rem;
-                text-align: center;
+
+            .site-nav {
+                gap: 8px 16px;
+            }
+
+            .masthead {
+                padding-top: 18px;
+                padding-bottom: 14px;
             }
             
             .hero h2 {
@@ -348,3 +396,4 @@
             width: 16px;
             height: 16px;
         }
+    

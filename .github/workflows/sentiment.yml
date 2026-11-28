@@ -1,0 +1,44 @@
+name: Update sentiment data
+
+on:
+  schedule:
+    - cron: "17 11 * * *"   # daily, about 6-7am Eastern
+  workflow_dispatch:
+  push:
+    paths:
+      - "data/polls.csv"
+      - "data/manual_series.csv"
+      - "scripts/update_sentiment.py"
+      - ".github/workflows/sentiment.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sentiment-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch sources and rebuild data/sentiment.json
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: python scripts/update_sentiment.py
+      - name: Commit the refreshed data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/sentiment.json
+          if git diff --cached --quiet; then
+            echo "No change."
+          else
+            git commit -m "Update sentiment data"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
