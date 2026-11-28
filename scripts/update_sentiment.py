@@ -538,6 +538,11 @@ def main():
                                        "source_url": ""})
         add(sid, dict(meta), step_fill(obs, MAX_STALE_DAYS), obs)
 
+    for f in FRED_SERIES:
+        if f["id"] in comps and ("fred:" + f["fred"]) not in raw:
+            WARNINGS[:] = [w for w in WARNINGS if not w.startswith(f["label"] + " (FRED)")]
+            WARNINGS.append("%s is using hand-entered readings until the FRED key is set." % f["label"])
+
     polls = read_polls()
     avg = poll_average(polls)
     if avg:
