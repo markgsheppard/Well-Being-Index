@@ -37,6 +37,7 @@ POLL_MIN = 3                        # polls needed before an average is reported
 MAX_STALE_DAYS = 100                # a monthly series older than this drops out
 LONG_COVERAGE = 0.5                 # share of the baseline a series must cover
                                     # to be standardized on its own history
+MIN_GROUPS = 2                      # types of source needed for a headline value
 GROUP_WEIGHTS = {"surveys": 1.0, "polls": 1.0, "markets": 1.0}
 
 # direction: +1 when a higher number means better sentiment, -1 when worse
@@ -420,7 +421,7 @@ def trailing_mean(series, days):
     return out
 
 
-def combine(zmaps, comps):
+def combine(zmaps, comps, min_groups=1):
     """Average components within a group, then groups by weight."""
     days = set()
     for z in zmaps.values():
@@ -437,7 +438,7 @@ def combine(zmaps, comps):
             groups.setdefault(g, {})[day] = gz
             num += GROUP_WEIGHTS.get(g, 1.0) * gz
             den += GROUP_WEIGHTS.get(g, 1.0)
-        if den:
+        if den and len(by_group) >= min_groups:
             total[day] = num / den
     return total, groups
 
@@ -473,7 +474,11 @@ def build_composite(comps):
                       for d, v in c["daily"].items() if d >= BASELINE_START}
         c["standardized"] = ("spliced in from %s at the level of the longer-running "
                              "components" % d2s(min(days)))
-    total, groups = combine(zmaps, comps)
+    # the headline starts once two types of source are available, so that it
+    # never rests on a single series
+    total, groups = combine(zmaps, comps, min_groups=MIN_GROUPS)
+    if not total:
+        total, groups = combine(zmaps, comps)
     return total, groups, zmaps
 
 

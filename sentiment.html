@@ -370,9 +370,9 @@
             top.appendChild(el('div', 'big', now.avg.toFixed(1)));
             var side = el('div', 'big-side');
             var gap = now.avg - 100;
-            side.appendChild(el('p', 'verdict', Math.abs(gap) < 0.5 ? 'About average'
-                : Math.abs(gap).toFixed(1) + ' points ' + (gap < 0 ? 'below' : 'above') + ' average'));
-            side.appendChild(el('p', 'delta', '100 = the average since ' + since + '.' +
+            side.appendChild(el('p', 'verdict', Math.abs(gap) < 0.5 ? 'At its average'
+                : Math.abs(gap).toFixed(1) + ' points ' + (gap < 0 ? 'below' : 'above') + ' its average'));
+            side.appendChild(el('p', 'delta', '100 = every source at its own average since ' + since + '.' +
                 (prior ? ' ' + fmtVal(now.avg - prior.avg, 'index', true) + ' over the past 30 days.' : '')));
             top.appendChild(side);
             app.appendChild(top);
@@ -531,7 +531,7 @@
             sec4.appendChild(el('h2', null, 'How the average works'));
             var m = el('div', 'method');
             function para(html) { var p = el('p'); p.innerHTML = html; m.appendChild(p); }
-            para('The sources measure different things on different scales, so each one is first restated as how far it sits from its own average since ' + since + ', in standard deviations. Sources where a higher number signals worse sentiment (expected inflation, recession odds) are flipped. The restated sources are averaged within each type, the three types are averaged with equal weight, and the result is put on a scale where <b>100 is the average since ' + since + '</b> and 10 points is one standard deviation of a typical source. The headline line is a ' + data.settings.trend_days + '-day trailing average.');
+            para('The sources measure different things on different scales, so each one is first restated as how far it sits from its own average since ' + since + ', in standard deviations. Sources where a higher number signals worse sentiment (expected inflation, recession odds) are flipped. The restated sources are averaged within each type, the three types are averaged with equal weight, and the result is put on a scale where <b>100 means every source is at its own average since ' + since + '</b> and 10 points is one standard deviation of a typical source. The line begins on the first day that two types of source are available. The headline line is a ' + data.settings.trend_days + '-day trailing average.');
             var ul = el('ul');
             [
                 '<b>Consumer surveys.</b> Monthly readings carried forward until the next one arrives, for up to ' + data.settings.max_stale_days + ' days.',
