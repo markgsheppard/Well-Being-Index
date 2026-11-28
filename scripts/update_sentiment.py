@@ -526,9 +526,14 @@ def main():
             pts = [o for o in obs if s2d(o[0]) >= BASELINE_START - timedelta(days=45)]
             add(s["id"], meta, step_fill(obs, MAX_STALE_DAYS), pts)
 
+    # hand-entered readings; a series fetched live above takes precedence
+    fred_meta = {f["id"]: {k: f[k] for k in ("group", "direction", "label", "unit", "source", "source_url")}
+                 for f in FRED_SERIES}
     manual = read_manual()
     for sid, obs in manual.items():
-        meta = MANUAL_SERIES.get(sid, {"group": "surveys", "direction": 1, "unit": "index",
+        if sid in comps:
+            continue
+        meta = fred_meta.get(sid) or MANUAL_SERIES.get(sid, {"group": "surveys", "direction": 1, "unit": "index",
                                        "label": sid, "source": "manual_series.csv",
                                        "source_url": ""})
         add(sid, dict(meta), step_fill(obs, MAX_STALE_DAYS), obs)
@@ -590,6 +595,7 @@ def main():
             "latest": c["latest"], "in_index": c["id"] in zmaps,
             "in_index_today": c["id"] in zmaps and TODAY in zmaps[c["id"]],
             "coverage": c.get("coverage"), "standardized": c.get("standardized"),
+            "index": [[d2s(d), idx(z)] for d, z in sorted(zmaps.get(c["id"], {}).items())],
             "series": [p for p in c["points"] if s2d(p[0]) >= BASELINE_START - timedelta(days=45)],
         } for c in comps.values()],
         "poll_average": avg,
