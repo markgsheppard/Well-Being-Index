@@ -789,7 +789,8 @@ def assemble(raw):
     if avg:
         daily = {s2d(a["d"]): a["index"] for a in avg}
         share = {s2d(a["d"]): a["share"] for a in avg}
-        add("econ_approval", meta, daily, share, [(s2d(a["d"]), a["net"]) for a in avg], daily_source=True)
+        add("econ_approval", meta, daily, share, [(s2d(a["d"]), a["net"]) for a in avg], daily_source=True,
+            first=min([p["end"] for p in polls] + [d2s(d) for d in read_rcp()]))
 
     # prediction markets
     market_detail = []
@@ -907,7 +908,7 @@ def main():
             "id": c["id"], "label": c["label"], "short": c["short"], "group": c["group"],
             "unit": c["unit"], "direction": c["direction"], "weight": c["weight"],
             "anchor": c["anchor"], "source": c["source"], "source_url": c["source_url"], "note": c["note"],
-            "first": d2s(c["points"][0][0]),
+            "first": c.get("first") or d2s(c["points"][0][0]),
             "readings": len(c["points"]),
             "daily": bool(c.get("daily_source")),
             "max_gap": c.get("max_gap", 45),

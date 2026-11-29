@@ -17,6 +17,16 @@ Interactive dashboard for visualizing economic indicators using Federal Reserve 
 - **data/sample-data.json** - Sample data structure for FRED integration
 - **README.md** - This file
 
+## 📈 Economic Sentiment Index
+
+`sentiment.html` combines consumer surveys, polls, forecasters and prediction markets into one index of public sentiment on the economy, from 1952 to today (100 = the average since 1978).
+
+- **sentiment.html** - The page ([live](https://markgsheppard.github.io/Well-Being-Index/sentiment.html))
+- **data/sentiment.json** - The index and every source series, rebuilt each day by `.github/workflows/sentiment.yml`
+- **data/history/** - The historical series, where each one comes from, and the method ([guide](data/history/README.md))
+- **data/polls.csv** - Polls added by hand
+- **data/manual_series.csv** - Other series added by hand (for example the Conference Board index)
+
 ## ✨ Features
 
 - ✅ Click categories to reveal subcategories
