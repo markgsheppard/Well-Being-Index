@@ -325,12 +325,13 @@
                     [['HIGHER SENTIMENT', M.t, -1], ['LOWER SENTIMENT', H - M.b, 1]].forEach(function (d) {
                         var g = svg.append('g').attr('transform', 'translate(12,' + d[1] + ') rotate(-90)');
                         var s = d[2], L = 30;
-                        g.append('line').attr('x1', s * 2).attr('x2', s * L).attr('y1', -3.5).attr('y2', -3.5)
-                            .attr('stroke', '#5b6068').attr('stroke-width', 1);
-                        g.append('path').attr('d', 'M0,-3.5L' + (s * 6) + ',-6.5L' + (s * 6) + ',-0.5Z').attr('fill', '#5b6068');
+                        g.append('line').attr('x1', 0).attr('x2', s * L).attr('y1', -3.5).attr('y2', -3.5)
+                            .attr('stroke', '#9aa0a8').attr('stroke-width', 1.1).attr('stroke-linecap', 'round');
+                        g.append('path').attr('d', 'M' + (s * 5) + ',-6.7L0,-3.5L' + (s * 5) + ',-0.3').attr('fill', 'none')
+                            .attr('stroke', '#9aa0a8').attr('stroke-width', 1.1).attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round');
                         g.append('text').attr('x', s * (L + 6)).attr('y', 0).attr('text-anchor', s < 0 ? 'end' : 'start')
                             .style('font-family', 'var(--sans)').style('font-size', '9.5px').style('font-weight', 600)
-                            .style('letter-spacing', '.07em').style('fill', 'var(--ink-soft)').text(d[0]);
+                            .style('letter-spacing', '.07em').style('fill', 'var(--ink-faint)').text(d[0]);
                     });
                 }
                 var hair = svg.append('line').attr('y1', M.t).attr('y2', H - M.b).attr('stroke', '#9aa0a8').attr('stroke-width', 1).style('opacity', 0);
