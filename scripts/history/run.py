@@ -168,28 +168,23 @@ def agendas():
 
 
 
-# ------------------------------------------------------------------ Michigan time-series tool
-UMICH_VARS = ["ics", "ice", "icc", "pago", "pexp", "ptrd", "pago5", "pexp5", "inex", "rinc", "pjob",
-              "news", "bago", "bexp", "btrd", "bus12", "bus5", "umex", "ratex", "px1", "px5", "govt",
-              "dur", "veh", "hom"]
-
-
+# ------------------------------------------------------------------ Michigan time-series archive
 def umich_series():
-    url = "https://data.sca.isr.umich.edu/subset/output.php"
-    for freq, start in (("month", 1978), ("quarter", 1960), ("year", 1960)):
-        data = {"freq": freq, "start_year": str(start), "end_year": "2026", "all": "", "scores": "all"}
-        for v in UMICH_VARS:
-            data[v] = ""
-        r = SESSION.post(url, data=data, timeout=120,
-                         headers={"Referer": "https://data.sca.isr.umich.edu/subset/subset.php"})
-        txt = r.content.decode("utf-8", "replace")
-        log("  %s: status=%s type=%s bytes=%d disp=%s" % (freq, r.status_code, r.headers.get("content-type"),
-                                                         len(r.content), r.headers.get("content-disposition")))
-        log("     head:", txt[:260].replace("\n", " | "))
-        if r.status_code == 200 and "," in txt[:400] and "<html" not in txt[:400].lower():
-            with open(os.path.join(OUT, "umich_series_%s.csv" % freq), "w", encoding="utf-8", newline="") as fh:
-                fh.write(txt.replace("\r\n", "\n"))
-            log("     saved umich_series_%s.csv lines=%d" % (freq, txt.count("\n")))
+    """All tables for all households, at each frequency, from the data archive form."""
+    base = "https://data.sca.isr.umich.edu/data-archive/mine.php"
+    for qorm, name, start in (("M", "month", 1978), ("Q", "quarter", 1960), ("Y", "year", 1960)):
+        r = SESSION.post(base, data={"table": "all", "year": str(start), "qorm": qorm, "order": "asc",
+                                     "format": "Comma-Separated (CSV)"},
+                         headers={"Referer": base}, timeout=180)
+        if r.status_code != 200 or "csv" not in r.headers.get("content-type", ""):
+            raise RuntimeError("archive %s -> %s %s" % (qorm, r.status_code, r.headers.get("content-type")))
+        lines = r.content.decode("utf-8", "replace").replace("\r", "").split("\n")
+        rows = list(csv.reader([l for l in lines[1:] if l.strip()]))   # line 0 is the title
+        head = rows[0]
+        keep = [i for i, h in enumerate(head) if i < 2 or h.endswith("_all")]
+        out = [[r_[i] if i < len(r_) else "" for i in keep] for r_ in rows]
+        save_rows("umich_archive_%s.csv" % name, out)
+        log("     columns kept: %d of %d; first=%s last=%s" % (len(keep), len(head), out[1][:3], out[-1][:3]))
 
 
 # ------------------------------------------------------------------ Policy Agendas Project
@@ -206,5 +201,5 @@ step("Michigan summary files", umich_files)
 step("Philadelphia Fed recession probabilities", philly)
 step("FRED table pages", fred)
 step("RealClearPolitics economy-approval averages", rcp)
-step("Michigan time-series tool", umich_series)
+step("Michigan time-series archive", umich_series)
 step("Policy Agendas most-important-problem file", agendas_mip)
