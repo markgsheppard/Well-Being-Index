@@ -267,7 +267,7 @@
                 if (cfg.baseline != null) {
                     svg.append('line').attr('x1', M.l).attr('x2', W - M.r).attr('y1', y(cfg.baseline)).attr('y2', y(cfg.baseline))
                         .attr('stroke', '#b9bdc4').attr('stroke-width', 1);
-                    if (cfg.baselineLabel) svg.append('text').attr('class', 'lbl').attr('x', M.l + 4).attr('y', y(cfg.baseline) - 5).text(cfg.baselineLabel);
+                    if (cfg.baselineLabel) svg.append('text').attr('class', 'lbl').attr('x', W - M.r - 4).attr('y', y(cfg.baseline) - 5).attr('text-anchor', 'end').text(cfg.baselineLabel);
                 }
                 svg.append('g').selectAll('circle').data(dots).join('circle')
                     .attr('cx', function (p) { return x(p[0]); }).attr('cy', function (p) { return y(p[1]); })
@@ -318,6 +318,13 @@
                     svg.append('text').attr('class', 'end-lbl').attr('x', e.x + 9).attr('y', e.y + 4).text(e.text);
                 });
 
+                if (cfg.direction) {
+                    [['\u2191 Higher sentiment', M.t + 13], ['\u2193 Lower sentiment', H - M.b - 8]].forEach(function (d) {
+                        svg.append('text').attr('class', 'lbl').attr('x', M.l + 8).attr('y', d[1])
+                            .style('fill', 'var(--ink-soft)').style('paint-order', 'stroke')
+                            .attr('stroke', '#fff').attr('stroke-width', 3).attr('stroke-linejoin', 'round').text(d[0]);
+                    });
+                }
                 var hair = svg.append('line').attr('y1', M.t).attr('y2', H - M.b).attr('stroke', '#9aa0a8').attr('stroke-width', 1).style('opacity', 0);
                 var marks = svg.append('g');
                 var bis = d3.bisector(function (p) { return p[0]; }).center;
@@ -430,7 +437,7 @@
             app.appendChild(bar);
             var f1 = function (v) { return v.toFixed(1); };
             lineChart(app, {
-                title: 'Composite sentiment index', height: 340, baseline: 100, baselineLabel: 'Average', fmt: f1, smooth: true,
+                title: 'Composite sentiment index', height: 340, baseline: 100, baselineLabel: 'Average', fmt: f1, smooth: true, direction: true,
                 series: [
                     { name: 'Daily value', color: 'var(--series-1)', thin: true, points: comp.map(function (r) { return [r.d, r.raw]; }) },
                     { name: data.settings.trend_days + '-day average', color: 'var(--series-1)', points: comp.map(function (r) { return [r.d, r.avg]; }) }
@@ -446,7 +453,7 @@
             var gs = data.groups.slice().sort(function (a, b) { return order.indexOf(a.id) - order.indexOf(b.id); }).map(function (g) { return { name: g.label, color: colors[g.id] || '#666', points: pts(g.series) }; });
             legend(sec, gs);
             app.appendChild(sec);
-            lineChart(sec, { title: 'Sentiment by type of source', height: 280, baseline: 100, fmt: f1, series: gs });
+            lineChart(sec, { title: 'Sentiment by type of source', height: 280, baseline: 100, fmt: f1, direction: true, series: gs });
 
             /* components */
             var sec2 = el('section', 'section');
