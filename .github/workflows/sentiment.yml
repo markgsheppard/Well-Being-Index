@@ -1,14 +1,21 @@
 name: Update sentiment data
 
+# Refreshes data/sentiment.json for sentiment.html in three steps:
+#   1. scripts/history/run.py            saves the source tables as plain CSV extracts
+#   2. scripts/history/build_history.py  turns the extracts into one tidy series per source
+#   3. scripts/update_sentiment.py       adds the live prediction markets and builds the index
 on:
   schedule:
-    - cron: "17 11 * * *"   # daily, about 6-7am Eastern
+    - cron: "17 11 * * *"   # daily, 11:17 UTC
   workflow_dispatch:
   push:
     paths:
       - "data/polls.csv"
       - "data/manual_series.csv"
+      - "data/history/raw/econ_approval_polls_entered.csv"
+      - "data/history/raw/gallup_eci_tracking_quoted.csv"
       - "scripts/update_sentiment.py"
+      - "scripts/history/**"
       - ".github/workflows/sentiment.yml"
 
 permissions:
@@ -21,20 +28,31 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Fetch sources and rebuild data/sentiment.json
-        env:
-          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+
+      - run: pip install --quiet requests beautifulsoup4 lxml openpyxl
+
+      # A source that cannot be reached keeps its previous extract, so this step never blocks the rest.
+      - name: Save source tables
+        run: python scripts/history/run.py
+
+      - name: Build one tidy series per source
+        run: python scripts/history/build_history.py
+
+      - name: Build the index
         run: python scripts/update_sentiment.py
-      - name: Commit the refreshed data
+
+      - name: Commit refreshed data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/sentiment.json
+          git add -A data
           if git diff --cached --quiet; then
             echo "No change."
           else

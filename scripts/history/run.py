@@ -120,34 +120,6 @@ def philly():
             save_rows("%s__%s.csv" % (name, re.sub(r"[^a-z0-9]+", "_", ws.title.lower()).strip("_")), rows)
 
 
-# ------------------------------------------------------------------ Livingston Survey
-LIVINGSTON = "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/livingston-survey/historical-data/"
-LIV_FILES = {"livingston_medians": ("medians.xlsx", "?sc_lang=en&hash=CD0870EE8D175A251D5321627B6040C7"),
-             "livingston_growth": ("MedianGrowthRate.xlsx", "?sc_lang=en&hash=B2EA848F3A660081D8F427DE535C3C97")}
-
-
-def livingston():
-    """Economists' forecasts since 1946, published twice a year by the Philadelphia Fed."""
-    have = [f for f in os.listdir(OUT) if f.startswith("livingston_")]
-    if have and not FORCE:
-        log("  kept (re-read on Mondays)")
-        return
-    for name, (fname, query) in LIV_FILES.items():
-        try:
-            content = get(LIVINGSTON + fname, tries=1).content
-        except Exception:  # noqa: BLE001
-            content = get(LIVINGSTON + fname + query).content
-        wb = openpyxl.load_workbook(io.BytesIO(content), data_only=True, read_only=True)
-        log("  %s sheets: %s" % (fname, [ws.title for ws in wb.worksheets]))
-        for ws in wb.worksheets:
-            rows = [[("" if c is None else c) for c in row] for row in ws.iter_rows(values_only=True)]
-            rows = [r for r in rows if any(str(c).strip() for c in r)]
-            if not rows:
-                continue
-            save_rows("%s__%s.csv" % (name, re.sub(r"[^a-z0-9]+", "_", ws.title.lower()).strip("_")), rows)
-            log("     head: %s" % rows[:3])
-
-
 # ------------------------------------------------------------------ RealClearPolitics averages
 RCP = {"obama": 2820, "trump1": 6182, "biden": 7321}
 
@@ -223,7 +195,6 @@ step("Gallup trend tables", gallup)
 step("Michigan summary files", umich_files)
 step("Michigan table archive", umich_series)
 step("Philadelphia Fed recession probabilities", philly)
-step("Philadelphia Fed Livingston Survey", livingston)
 step("RealClearPolitics economy-approval averages", rcp)
 step("Most Important Problem Dataset", mipd)
 log("\nDone. Sources that could not be read this time:", FAILED or "none")

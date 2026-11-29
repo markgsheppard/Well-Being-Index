@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Historical backfill, step 2: turn the saved source tables into tidy series.
+"""Step 2 of the sentiment data refresh: turn the saved source tables into tidy series.
 
-Reads data/history/raw/*.csv (written by run.py) and writes one small CSV per
-series to data/history/series/, plus a year-by-year coverage table. No network
+Reads data/history/raw/*.csv (written by run.py, plus a few files entered by
+hand) and writes one small CSV per series to data/history/series/. No network
 access is needed, so this can be re-run anywhere:
 
     python scripts/history/build_history.py
