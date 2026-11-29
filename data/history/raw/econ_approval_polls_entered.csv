@@ -1,0 +1,101 @@
+pollster,start_date,end_date,sample_size,population,approve,disapprove,dates,source
+Quinnipiac,2017-02-01,2017-02-05,,RV,44,41,released 2017-02-07; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2017-02-16,2017-02-20,,RV,47,41,released 2017-02-22; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2017-03-01,2017-03-05,,RV,49,41,released 2017-03-07; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2017-03-16,2017-03-20,,RV,42,48,released 2017-03-22; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2017-03-23,2017-03-27,1110,A,50,47,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2017-03-29,2017-04-02,,RV,41,48,released 2017-04-04; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2017-04-13,2017-04-17,,RV,42,49,released 2017-04-19; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2017-05-04,2017-05-08,,RV,40,52,released 2017-05-10; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2017-05-18,2017-05-22,,RV,44,50,released 2017-05-24; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2017-06-01,2017-06-05,,RV,39,53,released 2017-06-07; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2017-06-08,2017-06-11,1068,A,43,55,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2017-06-23,2017-06-27,,RV,45,49,released 2017-06-29; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2017-07-27,2017-07-31,,RV,41,52,released 2017-08-02; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2017-08-11,2017-08-15,,RV,46,46,released 2017-08-17; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2017-08-18,2017-08-22,,RV,45,49,released 2017-08-24; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2017-09-21,2017-09-25,,RV,48,44,released 2017-09-27; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2017-09-28,2017-10-02,1150,A,42,56,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2017-10-05,2017-10-09,,RV,48,46,released 2017-10-11; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2017-10-12,2017-10-16,1054,A,41,57,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2017-11-08,2017-11-12,,RV,44,49,released 2017-11-14; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2017-12-07,2017-12-11,1020,A,40,59,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2017-12-13,2017-12-17,,RV,44,51,released 2017-12-19; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2018-01-11,2018-01-15,,RV,48,46,released 2018-01-17; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2018-02-01,2018-02-05,,RV,51,43,released 2018-02-07; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2018-02-15,2018-02-19,1337,A,45,53,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2018-03-01,2018-03-05,,RV,46,49,released 2018-03-07; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2018-03-14,2018-03-19,1122,A,47,52,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2018-04-04,2018-04-08,,RV,47,48,released 2018-04-10; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2018-05-31,2018-06-04,,RV,49,46,released 2018-06-06; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2018-06-14,2018-06-18,,RV,51,45,released 2018-06-20; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2018-06-27,2018-07-01,,RV,50,45,released 2018-07-03; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2018-07-18,2018-07-22,,RV,49,47,released 2018-07-24; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2018-08-16,2018-08-20,1055,A,51,49,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+AP-NORC,2018-10-11,2018-10-14,1152,A,50,49,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2018-11-14,2018-11-18,,RV,53,42,released 2018-11-20; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2019-01-09,2019-01-13,,RV,49,48,released 2019-01-15; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2019-01-16,2019-01-20,1062,A,44,55,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2019-01-23,2019-01-27,,RV,46,51,released 2019-01-29; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2019-02-27,2019-03-03,,RV,49,45,released 2019-03-05; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2019-05-15,2019-05-19,,RV,48,45,released 2019-05-21; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2019-06-13,2019-06-17,1116,A,47,51,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+AP-NORC,2019-08-15,2019-08-18,1060,A,46,51,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2019-08-22,2019-08-26,,RV,46,49,released 2019-08-28; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2019-09-20,2019-09-23,1286,A,51,47,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2019-09-19,2019-09-23,,RV,48,47,released 2019-09-25; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2019-10-08,2019-10-12,,RV,49,46,released 2019-10-14; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2019-10-17,2019-10-21,,RV,48,48,released 2019-10-23; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2019-10-24,2019-10-28,1075,A,54,44,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2019-12-04,2019-12-08,,RV,54,42,released 2019-12-10; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2020-01-07,2020-01-11,,RV,57,38,released 2020-01-13; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2020-01-16,2020-01-21,1353,A,56,43,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2020-02-04,2020-02-08,,RV,54,42,released 2020-02-10; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2020-03-03,2020-03-07,,RV,54,42,released 2020-03-09; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2020-03-26,2020-03-29,1057,A,56,43,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2020-04-02,2020-04-06,,RV,51,44,released 2020-04-08; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2020-04-16,2020-04-20,1057,A,52,47,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+AP-NORC,2020-05-14,2020-05-18,1056,A,49,50,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2020-05-14,2020-05-18,,RV,50,47,released 2020-05-20; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2020-06-11,2020-06-15,1310,A,49,50,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2020-06-12,2020-06-16,,RV,52,45,released 2020-06-18; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2020-07-09,2020-07-13,,RV,44,53,released 2020-07-15; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2020-07-16,2020-07-20,1057,A,48,51,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+AP-NORC,2020-08-17,2020-08-19,1075,A,47,52,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+AP-NORC,2020-09-11,2020-09-14,1108,A,50,49,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+AP-NORC,2020-10-08,2020-10-12,1121,A,49,51,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2020-12-04,2020-12-08,,RV,52,42,released 2020-12-10; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2025-02-13,2025-02-17,,RV,44,48,released 2025-02-19; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2025-03-07,2025-03-11,,RV,41,54,released 2025-03-13; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2025-03-20,2025-03-24,1229,A,40,58,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2025-04-03,2025-04-07,,RV,40,55,released 2025-04-09; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2025-04-17,2025-04-21,1260,A,37,61,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+AP-NORC,2025-05-01,2025-05-05,1175,A,36,63,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+AP-NORC,2025-06-05,2025-06-09,1158,A,38,60,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2025-06-05,2025-06-09,,RV,40,56,released 2025-06-11; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2025-06-20,2025-06-24,,RV,39,56,released 2025-06-26; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2025-07-10,2025-07-14,1437,A,38,60,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2025-07-10,2025-07-14,,RV,42,55,released 2025-07-16; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2025-08-21,2025-08-25,1182,A,43,54,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2025-08-21,2025-08-25,,RV,39,57,released 2025-08-27; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2025-09-11,2025-09-15,1183,A,37,62,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2025-09-18,2025-09-22,,RV,39,56,released 2025-09-24; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2025-10-09,2025-10-13,1289,A,36,62,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2025-10-16,2025-10-20,,RV,38,57,released 2025-10-22; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2025-11-06,2025-11-10,1143,A,33,67,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+AP-NORC,2025-12-04,2025-12-08,1146,A,31,67,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2025-12-11,2025-12-15,,RV,40,57,released 2025-12-17; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2026-01-08,2026-01-11,1203,A,37,62,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2026-01-08,2026-01-12,,RV,42,53,released 2026-01-14; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2026-01-29,2026-02-02,,RV,39,56,released 2026-02-04; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2026-02-05,2026-02-08,1156,A,39,59,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2026-03-03,2026-03-07,,RV,39,58,released 2026-03-09; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2026-03-19,2026-03-23,1150,A,38,61,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2026-03-19,2026-03-23,,RV,38,58,released 2026-03-25; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Economist/YouGov,2026-04-03,2026-04-06,,A,37,56,field,https://yougov.com/en-us/articles/54485-inflation-americans-most-important-political-issue-one-where-donald-trump-particularly-unpopular-april-3-6-2026
+Quinnipiac,2026-04-09,2026-04-13,,RV,38,57,released 2026-04-15; field dates approximate,https://poll.qu.edu/images/polling/us/us05202026_ugus99.pdf
+AP-NORC,2026-04-16,2026-04-20,2596,A,30,70,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+AP-NORC,2026-05-14,2026-05-18,1117,A,33,67,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2026-05-14,2026-05-18,1106,RV,33,64,field,https://poll.qu.edu/images/polling/us/us05202026_ugus99.pdf
+Economist/YouGov,2026-06-05,2026-06-08,,A,29,63,field,https://yougov.com/en-us/articles/54935-record-63-percent-americans-disapprove-donald-trump-handling-economy-june-5-8-2026-economist-yougov-poll
+AP-NORC,2026-06-11,2026-06-17,3040,A,33,66,field,https://apnorc.org/wp-content/uploads/2026/08/July-2026-Topline-Final.pdf
