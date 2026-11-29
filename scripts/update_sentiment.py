@@ -74,7 +74,8 @@ SOURCES = [
      "label": "Gallup Economic Confidence Index", "short": "Gallup confidence",
      "source": "Gallup", "source_url": "https://news.gallup.com/poll/1609/consumer-views-economy.aspx",
      "note": "Scale from -100 to +100, worked out from Gallup's ratings of current conditions and the "
-             "outlook. No readings from 1993 to 1995 and few from 2009 to 2016."},
+             "outlook. No readings from 1993 to 1995. Monthly averages from Gallup's daily tracking, "
+             "2008 to 2017, are raised 9 points to match its stand-alone polls."},
     {"id": "gallup_finances", "file": "gallup_finances.csv", "group": "surveys", "weight": 2, "direction": 1,
      "anchor": False, "max_gap": 600, "fresh": 200, "stale": 400, "unit": "points",
      "label": "Better Off Than a Year Ago, Net", "short": "Personal finances",

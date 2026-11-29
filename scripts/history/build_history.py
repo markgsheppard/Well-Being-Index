@@ -193,7 +193,9 @@ def gallup_confidence():
         outlook = o[0] - o[1]                 # getting better - getting worse
         rows.append([mid(a, b).isoformat(), round((current + outlook) / 2, 1), a.isoformat(), b.isoformat(),
                      "poll", current, outlook])
-    polls = {r[2][:7] for r in rows}
+    # Monthly averages from Gallup's daily tracking, 2008 to 2017: the 2017 ones from
+    # its monthly page, the earlier ones as quoted in the text of its own articles
+    # (it no longer publishes them as a table).
     try:
         t = raw("gallup_eci_monthly__table0.csv")
     except FileNotFoundError:
@@ -202,32 +204,35 @@ def gallup_confidence():
             if f.startswith("gallup_eci_monthly__"):
                 t = raw(f)
                 break
-    added = 0
+    track = {}
     for r in t:
         m = re.match(r"^(\d{1,2})/(\d{1,2})-(\d{1,2})/(\d{4})$", (r[0] if r else "").strip())
         v = num(r[1]) if len(r) > 1 else None
-        if not m or v is None:
-            continue
-        mo, d1, d2, y = (int(x) for x in m.groups())
-        a, b = dt.date(y, mo, d1), dt.date(y, mo, min(d2, calendar.monthrange(y, mo)[1]))
-        rows.append([mid(a, b).isoformat(), v, a.isoformat(), b.isoformat(), "monthly tracking average", "", ""])
-        added += 1
-    if not added:
+        if m and v is not None:
+            mo, _, _, y = (int(x) for x in m.groups())
+            track["%04d-%02d" % (y, mo)] = (v, "monthly tracking average")
+    if not track:
         note("Gallup's 2017 monthly tracking averages were not available")
-    # Gallup no longer publishes its 2008-2016 daily-tracking averages as a table;
-    # these monthly figures are the ones its own articles quote in their text.
-    have = {r[2][:7] for r in rows if r[4] == "monthly tracking average"}
     try:
         for q in raw_dicts("gallup_eci_tracking_quoted.csv"):
-            if q["month"] in have:
-                continue
-            y, mo = (int(x) for x in q["month"].split("-"))
-            a, b = dt.date(y, mo, 1), dt.date(y, mo, calendar.monthrange(y, mo)[1])
-            rows.append([mid(a, b).isoformat(), float(q["value"]), a.isoformat(), b.isoformat(),
-                         "monthly tracking average, quoted in a Gallup article", "", ""])
+            track.setdefault(q["month"], (float(q["value"]), "monthly tracking average, quoted in a Gallup article"))
     except FileNotFoundError:
         pass
-    write("gallup_eci.csv", ["date", "value", "start", "end", "basis", "current", "outlook"], rows)
+    # The tracking averages run lower than Gallup's stand-alone polls taken in the
+    # same months. They are raised by the usual gap so the series reads on one basis.
+    by_month = {}
+    for r in rows:
+        by_month.setdefault(r[2][:7], []).append(r[1])
+    gaps = sorted(st.mean(by_month[m]) - v for m, (v, _) in track.items() if m in by_month)
+    offset = round(st.median(gaps), 1) if len(gaps) >= 5 else 0.0
+    note("Gallup tracking averages raised by %.1f points: the median gap from stand-alone polls in the %d months "
+         "with both (gaps: %s)" % (offset, len(gaps), ", ".join("%+.1f" % g for g in gaps)))
+    rows = [r + [r[1]] for r in rows]
+    for month, (v, basis) in sorted(track.items()):
+        y, mo = (int(x) for x in month.split("-"))
+        a, b = dt.date(y, mo, 1), dt.date(y, mo, calendar.monthrange(y, mo)[1])
+        rows.append([mid(a, b).isoformat(), round(v + offset, 1), a.isoformat(), b.isoformat(), basis, "", "", v])
+    write("gallup_eci.csv", ["date", "value", "start", "end", "basis", "current", "outlook", "published"], rows)
 
     # the "rate the economy" question on its own goes back further than the index
     rows = [[mid(a, b).isoformat(), v[0] + v[1] - v[3], a.isoformat(), b.isoformat()]

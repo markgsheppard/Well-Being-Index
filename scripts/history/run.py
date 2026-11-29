@@ -20,7 +20,7 @@ from common import get, log, SESSION
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "data", "history", "raw")
 os.makedirs(OUT, exist_ok=True)
-FORCE = os.environ.get("FORCE") == "1" or dt.datetime.utcnow().weekday() == 0
+FORCE = os.environ.get("FORCE") == "1" or dt.datetime.now(dt.timezone.utc).weekday() == 0
 FAILED = []
 
 

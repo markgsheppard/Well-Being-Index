@@ -26,7 +26,7 @@ public opinion, 1 for forecasters and prediction markets.
 | Source | File | Starts | Frequency | Weight | Counted as |
 |---|---|---|---|---|---|
 | Michigan Index of Consumer Sentiment | `umich_ics.csv` | Nov 1952 | 2–3 a year to 1959, quarterly to 1977, monthly since | 3 | positive |
-| Gallup Economic Confidence Index | `gallup_eci.csv` | Jan 1992 | irregular; none 1993–95; sparse 2009–16; monthly since 2017 | 3 | positive |
+| Gallup Economic Confidence Index | `gallup_eci.csv` | Jan 1992 | irregular at first; none 1993–95; about monthly since 2001 | 3 | positive |
 | Gallup: better off than a year ago, net | `gallup_finances.csv` | Sep 1976 | about yearly | 2 | positive |
 | Michigan expected inflation, next 12 months | `umich_px1.csv` | Feb 1960 | quarterly to 1977, monthly since | 2 | negative |
 | Economy named the most important problem | `mip_economy.csv` | Jan 1939 (used from 1952) | several a year, monthly since 2001 | 2 | negative |
@@ -74,12 +74,17 @@ middle month of its quarter. Two adjustments:
 
 **Gallup Economic Confidence Index.** Computed from the two trend tables on
 Gallup's economy page: ((excellent + good − poor) + (getting better − getting
-worse)) / 2, dated at the midpoint of fieldwork. For 2008 to 2017, when Gallup
-ran the index from daily tracking, monthly averages come from Gallup's monthly
-page (2017) and from 28 values quoted in Gallup's own articles, entered by hand
-in `raw/gallup_eci_tracking_quoted.csv` with the article for each. Where the
-two can be compared, the computed values match Gallup's published series to
-within half a point on average.
+worse)) / 2, dated at the midpoint of fieldwork. Where the result can be
+compared with the index Gallup publishes, the two agree to within half a point
+on average. From 2008 to 2017 Gallup ran the index from daily tracking and its
+trend tables hold only an occasional stand-alone poll, so that period is filled
+with monthly tracking averages: the 2017 ones from Gallup's monthly page, and
+78 earlier ones quoted in the text of Gallup's own articles, entered by hand in
+`raw/gallup_eci_tracking_quoted.csv` with the article for each. The tracking
+averages run lower than the stand-alone polls taken in the same months (a
+median gap of 9 points over the seven months with both), so they are raised by
+that amount to put the whole series on one basis; the `published` column keeps
+the figure as Gallup reported it.
 
 **Gallup personal finances.** "Financially better off than a year ago" minus
 "worse off", from Gallup's personal-finance trend table.
