@@ -21,14 +21,16 @@ is entered by hand instead.
 ## Sources in the index
 
 Weight is 3 for the two headline confidence indexes, 2 for other measures of
-public opinion, 1 for forecasters and prediction markets.
+public opinion, and 1 for forecasters, prediction markets and the General
+Social Survey, which reports only every year or two and asks about a span of
+several years.
 
 | Source | File | Starts | Frequency | Weight | Counted as |
 |---|---|---|---|---|---|
 | Michigan Index of Consumer Sentiment | `umich_ics.csv` | Nov 1952 | 2–3 a year to 1959, quarterly to 1977, monthly since | 3 | positive |
 | Gallup Economic Confidence Index | `gallup_eci.csv` | Jan 1992 | irregular at first; none 1993–95; about monthly since 2001 | 3 | positive |
 | Gallup: better off than a year ago, net | `gallup_finances.csv` | Sep 1976 | about yearly | 2 | positive |
-| General Social Survey: finances getting better, net | `gss_finances.csv` | Mar 1972 | yearly to 1994 (three years skipped), every two years since | 2 | positive |
+| General Social Survey: finances getting better, net | `gss_finances.csv` | Mar 1972 | yearly to 1994 (three years skipped), every two years since | 1 | positive |
 | Michigan expected inflation, next 12 months | `umich_px1.csv` | Feb 1960 | quarterly to 1977, monthly since | 2 | negative |
 | Economy named the most important problem | `mip_economy.csv` | Jan 1939 (used from 1952) | several a year, monthly since 2001 | 2 | negative |
 | Michigan rating of government economic policy | `umich_govt.csv` | Aug 1970 | quarterly to 1977, monthly since | 2 | positive |
@@ -49,10 +51,11 @@ country, from 1979, which is about more than the economy).
 |---|---|---|
 | 1952–1959 | 2 | Michigan sentiment; economy as most important problem |
 | 1960–1967 | 4 | adds expected inflation and unemployment expectations |
-| 1968–1977 | 5–7 | adds forecasters (1968), government policy rating (1970), personal finances (1976) |
-| 1978–1991 | 7 | the Michigan series become monthly |
-| 1992–2000 | 6–8 | adds Gallup confidence (with a gap, 1993–95) |
-| 2001–2024 | 8–9 | adds approval of the president on the economy |
+| 1968–1971 | 5–6 | adds forecasters (1968) and the government policy rating (1970) |
+| 1972–1977 | 7–8 | adds the General Social Survey (1972) and Gallup personal finances (1976) |
+| 1978–1991 | 7–8 | the Michigan series become monthly |
+| 1992–2000 | 6–9 | adds Gallup confidence (with a gap, 1993–95) |
+| 2001–2024 | 9–10 | adds approval of the president on the economy |
 | 2025–now | 11 | adds the two prediction markets |
 
 The full year-by-year table is `coverage_by_year.csv`.
@@ -187,7 +190,7 @@ for Quinnipiac; the current values are in `sentiment.json` under
 from the outgoing president's final rating to the new president's.
 
 Each source's correlation with the rest of the index (monthly, all years) is
-between 0.5 and 0.9 for the nine long-running sources. The two prediction
+between 0.5 and 0.9 for the ten long-running sources. The two prediction
 markets are too new to say; they are matched over little more than a year of
 data, so they move the index very little.
 
