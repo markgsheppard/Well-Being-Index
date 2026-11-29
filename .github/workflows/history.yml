@@ -28,7 +28,8 @@ jobs:
           python-version: "3.12"
       - run: pip install --quiet requests beautifulsoup4 lxml openpyxl pandas
       - name: Run backfill
-        run: python scripts/history/run.py
+        run: |
+          if [ -f scripts/history/diag.py ]; then python scripts/history/diag.py; else python scripts/history/run.py; fi
       - name: Commit results
         run: |
           git config user.name "github-actions[bot]"
