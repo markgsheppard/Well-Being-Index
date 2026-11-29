@@ -55,7 +55,8 @@ GROUPS = {"surveys": "Consumer surveys",
           "recession": "Recession expectations"}
 
 # weight:    3 for the two headline confidence indexes, 2 for other measures of
-#            public opinion, 1 for forecasters and prediction markets.
+#            public opinion, 1 for forecasters, prediction markets and the General
+#            Social Survey (which reports only every year or two).
 # direction: +1 when a higher number means better sentiment, -1 when worse.
 # anchor:    True for sources with a full record since 1978. These define the
 #            scale; every other source is matched to them where they overlap.
@@ -78,10 +79,16 @@ SOURCES = [
              "2008 to 2017, are raised 9 points to match its stand-alone polls."},
     {"id": "gallup_finances", "file": "gallup_finances.csv", "group": "surveys", "weight": 2, "direction": 1,
      "anchor": False, "max_gap": 600, "fresh": 200, "stale": 400, "unit": "points",
-     "label": "Better Off Than a Year Ago, Net", "short": "Personal finances",
+     "label": "Better Off Than a Year Ago, Net", "short": "Finances, past year",
      "source": "Gallup", "source_url": "https://news.gallup.com/poll/1621/personal-financial-situation.aspx",
      "note": "Share saying they are financially better off than a year ago minus the share worse off. "
              "Asked about once a year."},
+    {"id": "gss_finances", "file": "gss_finances.csv", "group": "surveys", "weight": 1, "direction": 1,
+     "anchor": False, "max_gap": 915, "fresh": 200, "stale": 400, "unit": "points",
+     "label": "Finances Getting Better, Net", "short": "Finances, past few years",
+     "source": "NORC General Social Survey", "source_url": "https://gss.norc.org/",
+     "note": "Share saying their financial situation has been getting better over the last few years "
+             "minus the share saying worse. Asked once a year from 1972, every other year since 1994."},
     {"id": "umich_inflation_exp", "file": "umich_px1.csv", "group": "surveys", "weight": 2, "direction": -1,
      "anchor": True, "max_gap": 200, "fresh": 75, "stale": 150, "unit": "percent",
      "label": "Expected Inflation, Next 12 Months", "short": "Expected inflation",

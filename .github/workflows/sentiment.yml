@@ -38,6 +38,11 @@ jobs:
 
       - run: pip install --quiet requests beautifulsoup4 lxml openpyxl
 
+      # The General Social Survey is read from its public data file once; the extract is then kept.
+      - name: Extra tool for the one-time General Social Survey extract
+        if: hashFiles('data/history/raw/gss_personal_finances.csv') == ''
+        run: pip install --quiet pandas
+
       # A source that cannot be reached keeps its previous extract, so this step never blocks the rest.
       - name: Save source tables
         run: python scripts/history/run.py
