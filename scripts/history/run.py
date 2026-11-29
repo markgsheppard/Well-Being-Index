@@ -1,60 +1,176 @@
-"""Reachability check for the candidate historical sources."""
+"""Historical backfill, step 1: save source tables as plain CSV extracts.
+
+Each extract keeps the numbers exactly as the source publishes them; cleaning
+and combining happen in build_history.py so that every step can be re-run.
+"""
+import csv
+import io
+import json
+import os
 import re
+
+import openpyxl
 from bs4 import BeautifulSoup
-from common import get, log, allowed
 
-URLS = [
-    "https://news.gallup.com/poll/1609/consumer-views-economy.aspx",
-    "https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx",
-    "https://news.gallup.com/poll/1675/most-important-problem.aspx",
-    "https://news.gallup.com/poll/1621/personal-financial-situation.aspx",
-    "https://news.gallup.com/poll/1669/general-mood-country.aspx",
-    "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/survey-of-professional-forecasters/anxious-index/anxious_index_chart.xlsx?sc_lang=en&hash=F37832E6C1773B9E856855A288F99934",
-    "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/survey-of-professional-forecasters/data-files/files/Mean_RECESS_Level.xlsx?sc_lang=en&hash=177B473A08F05FE5EF62292B36352526",
-    "https://www.sca.isr.umich.edu/tables.html",
-    "https://www.sca.isr.umich.edu/files/tbmics.csv",
-    "https://www.sca.isr.umich.edu/files/tbmiccice.csv",
-    "https://www.sca.isr.umich.edu/files/tbmpx1px5.csv",
-    "https://data.sca.isr.umich.edu/tables.php",
-    "https://data.sca.isr.umich.edu/subset/subset.php",
-    "https://data.sca.isr.umich.edu/data-archive/mine.php",
-    "https://williamslaro.github.io/mipdata.html",
-    "https://comparativeagendas.s3.amazonaws.com/datasetfiles/Gallups_Most_Important_Problem.csv",
-    "https://www.comparativeagendas.net/us",
-    "https://www.realclearpolling.com/polls/approval/donald-trump/issues/economy",
-    "https://www.realclearpolling.com/polls/approval/joe-biden/issues/economy",
-    "https://www.realclearpolitics.com/epolls/other/president_obama_job_approval_economy-2820.html",
-    "https://www.realclearpolitics.com/epolls/json/2820_historical.js",
-    "https://fred.stlouisfed.org/data/UMCSENT.txt",
-    "https://www.presidency.ucsb.edu/statistics/data/presidential-job-approval-all-data",
-]
+from common import get, log
 
-for u in URLS:
-    log("\n==", u)
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+OUT = os.path.join(ROOT, "data", "history", "raw")
+os.makedirs(OUT, exist_ok=True)
+
+
+def save_rows(name, rows, header=None):
+    path = os.path.join(OUT, name)
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        if header:
+            w.writerow(header)
+        w.writerows(rows)
+    log("  saved %-48s rows=%d" % (name, len(rows)))
+
+
+def step(label, fn):
+    log("\n##", label)
     try:
-        ok = allowed(u)
-        log("robots allows:", ok)
-        if not ok:
-            continue
-        r = get(u, tries=1, timeout=40)
-        ct = r.headers.get("content-type", "")
-        log("status", r.status_code, "| type", ct, "| bytes", len(r.content), "| final", r.url[:120])
-        if "html" in ct:
-            soup = BeautifulSoup(r.text, "lxml")
-            log("title:", (soup.title.string or "").strip()[:100] if soup.title else None)
-            tables = soup.find_all("table")
-            log("tables:", len(tables))
-            for i, t in enumerate(tables[:40]):
-                rows = t.find_all("tr")
-                cap = t.find("caption")
-                head = " | ".join(c.get_text(" ", strip=True)[:22] for c in (rows[0].find_all(["th", "td"]) if rows else []))[:150]
-                log("  t%02d rows=%d cap=%r head=%s" % (i, len(rows), (cap.get_text(' ', strip=True)[:70] if cap else None), head))
-            links = sorted({a.get("href") for a in soup.find_all("a", href=True)
-                            if re.search(r"\.(csv|xlsx?|dta|zip)(\?|$)", a.get("href"), re.I)})
-            log("data links:", len(links))
-            for l in links[:60]:
-                log("   ", l)
-        else:
-            log("head:", r.text[:300].replace("\n", " | ") if "text" in ct or "csv" in ct or "json" in ct or "javascript" in ct else r.content[:40])
+        fn()
     except Exception as e:  # noqa: BLE001
-        log("FAILED:", str(e)[:300])
+        log("  FAILED:", str(e)[:400])
+
+
+# ------------------------------------------------------------------ Gallup
+GALLUP = {
+    "https://news.gallup.com/poll/1609/consumer-views-economy.aspx": "economy",
+    "https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx": "issues",
+    "https://news.gallup.com/poll/1675/most-important-problem.aspx": "mip",
+    "https://news.gallup.com/poll/1621/personal-financial-situation.aspx": "finances",
+    "https://news.gallup.com/poll/1669/general-mood-country.aspx": "satisfaction",
+}
+
+
+def gallup():
+    for url, tag in GALLUP.items():
+        soup = BeautifulSoup(get(url).text, "lxml")
+        for i, t in enumerate(soup.find_all("table")):
+            cap = t.find("caption")
+            cap = cap.get_text(" ", strip=True) if cap else "table%d" % i
+            slug = re.sub(r"[^a-z0-9]+", "_", cap.split(">")[-1].lower()).strip("_")[:60]
+            rows = [[c.get_text(" ", strip=True) for c in tr.find_all(["th", "td"])]
+                    for tr in t.find_all("tr")]
+            rows = [r for r in rows if any(r)]
+            save_rows("gallup_%s__%s.csv" % (tag, slug), rows)
+            # footnotes and question wording sit just outside the table
+            note = t.find_next_sibling()
+            log("     note:", (note.get_text(" ", strip=True)[:200] if note else None))
+
+
+# ------------------------------------------------------------------ Michigan
+UMICH_FILES = ["tbmics", "tbmiccice", "tbmpx1px5", "tbqics", "tbqiccice", "tbqpx1px5",
+               "tbyics", "tbyiccice", "tbypx1px5"]
+
+
+def umich_files():
+    for f in UMICH_FILES:
+        r = get("https://www.sca.isr.umich.edu/files/%s.csv" % f)
+        txt = r.content.decode("utf-8", "replace")
+        with open(os.path.join(OUT, "umich_%s.csv" % f), "w", encoding="utf-8", newline="") as fh:
+            fh.write(txt.replace("\r\n", "\n"))
+        log("  saved umich_%s.csv lines=%d" % (f, txt.count("\n")))
+
+
+def umich_forms():
+    for url in ["https://data.sca.isr.umich.edu/subset/subset.php",
+                "https://data.sca.isr.umich.edu/data-archive/mine.php",
+                "https://data.sca.isr.umich.edu/tables.php"]:
+        soup = BeautifulSoup(get(url).text, "lxml")
+        log("  --", url)
+        for form in soup.find_all("form"):
+            log("   form action=%r method=%r" % (form.get("action"), form.get("method")))
+            for el in form.find_all(["input", "select", "button"]):
+                if el.name == "select":
+                    opts = [(o.get("value"), o.get_text(strip=True)[:40]) for o in el.find_all("option")]
+                    log("     select name=%r n=%d first=%s last=%s" % (el.get("name"), len(opts), opts[:4], opts[-2:]))
+                else:
+                    log("     %s name=%r type=%r value=%r id=%r" % (el.name, el.get("name"), el.get("type"),
+                                                                  (el.get("value") or "")[:40], el.get("id")))
+        hrefs = [a.get("href") for a in soup.find_all("a", href=True)]
+        keep = [h for h in hrefs if re.search(r"(table|get-|csv|chart|data)", h, re.I)]
+        log("   links:", len(hrefs), "matching:", len(keep))
+        for h in keep[:70]:
+            log("      ", h[:150])
+        if url.endswith("subset.php"):
+            labels = [l.get_text(" ", strip=True)[:70] for l in soup.find_all("label")]
+            log("   labels:", len(labels))
+            for l in labels[:160]:
+                log("      ", l)
+
+
+# ------------------------------------------------------------------ Philadelphia Fed
+PHILLY = {
+    "spf_anxious_index": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/survey-of-professional-forecasters/anxious-index/anxious_index_chart.xlsx?sc_lang=en&hash=F37832E6C1773B9E856855A288F99934",
+    "spf_mean_recess": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/survey-of-professional-forecasters/data-files/files/Mean_RECESS_Level.xlsx?sc_lang=en&hash=177B473A08F05FE5EF62292B36352526",
+}
+
+
+def philly():
+    for name, url in PHILLY.items():
+        wb = openpyxl.load_workbook(io.BytesIO(get(url).content), data_only=True, read_only=True)
+        for ws in wb.worksheets:
+            rows = [[("" if c is None else c) for c in row] for row in ws.iter_rows(values_only=True)]
+            rows = [r for r in rows if any(str(c).strip() for c in r)]
+            save_rows("%s__%s.csv" % (name, re.sub(r"[^a-z0-9]+", "_", ws.title.lower()).strip("_")), rows)
+
+
+# ------------------------------------------------------------------ FRED
+def fred():
+    for sid in ["UMCSENT", "MICH", "UMCSENT1"]:
+        soup = BeautifulSoup(get("https://fred.stlouisfed.org/data/%s.txt" % sid).text, "lxml")
+        best = max(soup.find_all("table"), key=lambda t: len(t.find_all("tr")))
+        rows = [[c.get_text(strip=True) for c in tr.find_all(["th", "td"])] for tr in best.find_all("tr")]
+        save_rows("fred_%s.csv" % sid, [r for r in rows if len(r) == 2])
+
+
+# ------------------------------------------------------------------ RealClearPolitics averages
+RCP = {"obama": 2820, "trump1": 6182, "biden": 7321}
+
+
+def rcp():
+    for who, pid in RCP.items():
+        url = "https://www.realclearpolitics.com/epolls/json/%d_historical.js" % pid
+        try:
+            txt = get(url, tries=1).text
+        except Exception as e:  # noqa: BLE001
+            log("  %s: %s" % (who, str(e)[:150]))
+            continue
+        js = json.loads(txt[txt.index("(") + 1: txt.rindex(")")])
+        poll = js.get("poll", {})
+        log("  %s keys=%s title=%r" % (who, list(poll.keys()), poll.get("title")))
+        rows = []
+        for d in poll.get("rcp_avg", []):
+            vals = {c.get("name"): c.get("value") for c in d.get("candidate", [])}
+            rows.append([d.get("date"), vals.get("Approve"), vals.get("Disapprove")])
+        save_rows("rcp_avg_%s_economy.csv" % who, rows, ["date", "approve", "disapprove"])
+        log("     first=%s last=%s" % (rows[-1] if rows else None, rows[0] if rows else None))
+
+
+# ------------------------------------------------------------------ Policy Agendas (most important problem)
+def agendas():
+    for url in ["https://www.comparativeagendas.net/datasets_codebooks",
+                "https://www.comparativeagendas.net/us"]:
+        r = get(url)
+        hits = sorted(set(re.findall(r"https?://[^\"'<> ]*(?:Gallup|Most_Important|MIP)[^\"'<> ]*", r.text, re.I)))
+        log("  %s bytes=%d hits=%d" % (url, len(r.text), len(hits)))
+        for h in hits[:40]:
+            log("     ", h)
+        files = sorted(set(re.findall(r"https?://comparativeagendas\.s3[^\"'<> ]+", r.text)))
+        log("  s3 files:", len(files))
+        for h in files[:15]:
+            log("     ", h)
+
+
+step("Gallup trend tables", gallup)
+step("Michigan summary files", umich_files)
+step("Philadelphia Fed recession probabilities", philly)
+step("FRED table pages", fred)
+step("RealClearPolitics economy-approval averages", rcp)
+step("Michigan data-site forms (diagnostic)", umich_forms)
+step("Policy Agendas datasets (diagnostic)", agendas)
