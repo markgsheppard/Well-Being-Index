@@ -196,7 +196,7 @@
         var parse = d3.utcParse('%Y-%m-%d');
         var fmtDate = d3.utcFormat('%b %-d, %Y');
         var fmtShort = d3.utcFormat('%b %-d');
-        var RANGES = [['3M', 92], ['6M', 183], ['1Y', 366], ['All', null]];
+        var RANGES = [['6M', 183], ['1Y', 366], ['5Y', 1827], ['20Y', 7305], ['All', null]];
         var range = 'All';
         var charts = [];
         var DATA = null;
@@ -271,6 +271,13 @@
                     if (!s.pts.length) return;
                     var pts = s.pts.slice();
                     if (cfg.step && s.carryTo && s.carryTo > pts[pts.length - 1][0]) pts.push([s.carryTo, pts[pts.length - 1][1]]);
+                    if (s.thin) {
+                        svg.append('g').selectAll('circle').data(pts).join('circle')
+                            .attr('cx', function (p) { return x(p[0]); }).attr('cy', function (p) { return y(p[1]); })
+                            .attr('r', 1.5).attr('fill', s.color).attr('fill-opacity', .28);
+                        return;
+                    }
+                    if (cfg.smooth) line.curve(d3.curveMonotoneX);
                     svg.append('path').attr('d', line(pts)).attr('fill', 'none').attr('stroke', s.color)
                         .attr('stroke-width', s.thin ? 1 : 2).attr('stroke-opacity', s.thin ? .35 : 1)
                         .attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round');
@@ -397,7 +404,7 @@
             app.appendChild(bar);
             var f1 = function (v) { return v.toFixed(1); };
             lineChart(app, {
-                title: 'Composite sentiment index', height: 340, baseline: 100, baselineLabel: 'Average', fmt: f1,
+                title: 'Composite sentiment index', height: 340, baseline: 100, baselineLabel: 'Average', fmt: f1, smooth: true,
                 series: [
                     { name: 'Daily value', color: 'var(--series-1)', thin: true, points: comp.map(function (r) { return [r.d, r.raw]; }) },
                     { name: data.settings.trend_days + '-day average', color: 'var(--series-1)', points: comp.map(function (r) { return [r.d, r.avg]; }) }
@@ -531,7 +538,7 @@
             sec4.appendChild(el('h2', null, 'How the average works'));
             var m = el('div', 'method');
             function para(html) { var p = el('p'); p.innerHTML = html; m.appendChild(p); }
-            para('The sources measure different things on different scales, so each one is first restated as how far it sits from its own average since ' + since + ', in standard deviations. Sources where a higher number signals worse sentiment (expected inflation, recession odds) are flipped. The restated sources are averaged within each type, the three types are averaged with equal weight, and the result is put on a scale where <b>100 means every source is at its own average since ' + since + '</b> and 10 points is one standard deviation of a typical source. The line begins on the first day that two types of source are available. The headline line is a ' + data.settings.trend_days + '-day trailing average.');
+            para('The sources measure different things on different scales, so each one is first restated as how far it sits from its own average since ' + since + ', in standard deviations. Sources where a higher number signals worse sentiment (expected inflation, recession odds) are flipped. The restated sources are averaged within each type, the three types are averaged with equal weight, and the result is put on a scale where <b>100 means every source is at its own average since ' + since + '</b> and 10 points is one standard deviation of a typical source. Before 2025 the line rests on the Michigan surveys alone; the other sources join as their data begin. The headline line is a ' + data.settings.trend_days + '-day trailing average.');
             var ul = el('ul');
             [
                 '<b>Consumer surveys.</b> Monthly readings carried forward until the next one arrives, for up to ' + data.settings.max_stale_days + ' days.',

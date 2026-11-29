@@ -28,7 +28,9 @@ POLLS_CSV = os.path.join(ROOT, "data", "polls.csv")
 MANUAL_CSV = os.path.join(ROOT, "data", "manual_series.csv")
 
 # ----------------------------------------------------------------- settings
-BASELINE_START = date(2025, 1, 1)   # index = 100 at the average since this date
+BASELINE_START = date(1978, 1, 1)   # index = 100 at the average since this date
+DISPLAY_START = date(1952, 11, 1)   # first Michigan reading; earliest date shown
+DAILY_FROM = date(2025, 1, 1)       # daily points from here; twice a month before
 TREND_DAYS = 14                     # trailing moving average on the composite
 MARKET_SMOOTH_DAYS = 7              # trailing average on prediction-market odds
 POLL_HALF_LIFE = 14                 # days for a poll's weight to halve
@@ -37,7 +39,7 @@ POLL_MIN = 3                        # polls needed before an average is reported
 MAX_STALE_DAYS = 100                # a monthly series older than this drops out
 LONG_COVERAGE = 0.5                 # share of the baseline a series must cover
                                     # to be standardized on its own history
-MIN_GROUPS = 2                      # types of source needed for a headline value
+MIN_GROUPS = 1                      # types of source needed for a headline value
 GROUP_WEIGHTS = {"surveys": 1.0, "polls": 1.0, "markets": 1.0}
 
 # direction: +1 when a higher number means better sentiment, -1 when worse
@@ -155,7 +157,7 @@ def fetch_fred(series_id):
     if key:
         js = get_json("https://api.stlouisfed.org/fred/series/observations",
                       {"series_id": series_id, "api_key": key, "file_type": "json",
-                       "observation_start": "2015-01-01"})
+                       "observation_start": "1952-01-01"})
         for o in js.get("observations", []):
             try:
                 obs.append([o["date"], float(o["value"])])
@@ -164,7 +166,7 @@ def fetch_fred(series_id):
     else:
         try:
             txt = http_get("https://fred.stlouisfed.org/graph/fredgraph.csv",
-                           {"id": series_id, "cosd": "2015-01-01"}, tries=1, timeout=20)
+                           {"id": series_id, "cosd": "1952-01-01"}, tries=1, timeout=20)
         except Exception:  # noqa: BLE001
             raise RuntimeError("FRED did not respond and no FRED_API_KEY is set")
         for row in csv.reader(io.StringIO(txt)):
@@ -460,7 +462,7 @@ def build_composite(comps):
         vals = [c["daily"][d] for d in window if d in c["daily"]]
         m, s = mean(vals), stdev(vals)
         zmaps[cid] = {d: c["direction"] * (v - m) / s
-                      for d, v in c["daily"].items() if d >= BASELINE_START}
+                      for d, v in c["daily"].items() if d >= DISPLAY_START}
         c["standardized"] = "own history since %s" % d2s(BASELINE_START)
     anchor, _ = combine({k: zmaps[k] for k in long_ids}, comps)
     for cid in short_ids:
@@ -471,7 +473,7 @@ def build_composite(comps):
         am = mean([anchor[d] for d in days])
         asd = stdev([anchor[d] for d in days]) or 1.0
         zmaps[cid] = {d: am + asd * c["direction"] * (v - m) / s
-                      for d, v in c["daily"].items() if d >= BASELINE_START}
+                      for d, v in c["daily"].items() if d >= DISPLAY_START}
         c["standardized"] = ("spliced in from %s at the level of the longer-running "
                              "components" % d2s(min(days)))
     # the headline starts once two types of source are available, so that it
@@ -523,7 +525,7 @@ def main():
         obs = raw.get("fred:" + s["fred"])
         if obs:
             meta = {k: s[k] for k in ("group", "direction", "label", "unit", "source", "source_url")}
-            pts = [o for o in obs if s2d(o[0]) >= BASELINE_START - timedelta(days=45)]
+            pts = [o for o in obs if s2d(o[0]) >= DISPLAY_START]
             add(s["id"], meta, step_fill(obs, MAX_STALE_DAYS), pts)
 
     # hand-entered readings; a series fetched live above takes precedence
@@ -582,17 +584,22 @@ def main():
     trend = trailing_mean(total, TREND_DAYS)
     idx = lambda z: round(100 + 10 * z, 2)  # noqa: E731
 
+    def keep(d):
+        """Daily points recently, two a month further back, to keep the file small."""
+        return d >= DAILY_FROM or d.day in (1, 15)
+
     labels = {"surveys": "Consumer surveys", "polls": "Polls", "markets": "Prediction markets"}
     out = {
         "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "baseline_start": d2s(BASELINE_START),
+        "display_start": d2s(DISPLAY_START),
         "settings": {"trend_days": TREND_DAYS, "poll_half_life": POLL_HALF_LIFE,
                      "poll_window": POLL_WINDOW, "market_smooth_days": MARKET_SMOOTH_DAYS,
                      "max_stale_days": MAX_STALE_DAYS, "group_weights": GROUP_WEIGHTS},
         "composite": [{"d": d2s(d), "raw": idx(total[d]), "avg": idx(trend[d])}
-                      for d in sorted(total)],
+                      for d in sorted(total) if keep(d)],
         "groups": [{"id": g, "label": labels.get(g, g),
-                    "series": [[d2s(d), idx(z[d])] for d in sorted(z)]}
+                    "series": [[d2s(d), idx(z[d])] for d in sorted(z) if keep(d)]}
                    for g, z in sorted(groups.items())],
         "components": [{
             "id": c["id"], "label": c["label"], "group": c["group"], "unit": c["unit"],
@@ -600,8 +607,8 @@ def main():
             "latest": c["latest"], "in_index": c["id"] in zmaps,
             "in_index_today": c["id"] in zmaps and TODAY in zmaps[c["id"]],
             "coverage": c.get("coverage"), "standardized": c.get("standardized"),
-            "index": [[d2s(d), idx(z)] for d, z in sorted(zmaps.get(c["id"], {}).items())],
-            "series": [p for p in c["points"] if s2d(p[0]) >= BASELINE_START - timedelta(days=45)],
+            "index": [[d2s(d), idx(z)] for d, z in sorted(zmaps.get(c["id"], {}).items()) if keep(d)],
+            "series": [p for p in c["points"] if s2d(p[0]) >= DISPLAY_START],
         } for c in comps.values()],
         "poll_average": avg,
         "polls": polls,
