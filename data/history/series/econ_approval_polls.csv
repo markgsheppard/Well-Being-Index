@@ -1,0 +1,255 @@
+pollster,start_date,end_date,sample_size,population,approve,disapprove,president,dates,source
+Gallup,2001-02-01,2001-02-04,,A,53.0,27.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2001-03-09,2001-03-11,,A,55.0,32.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2001-04-20,2001-04-22,,A,55.0,38.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2001-05-18,2001-05-20,,A,51.0,41.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2001-07-10,2001-07-11,,A,54.0,36.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2001-10-05,2001-10-06,,A,72.0,23.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2001-11-02,2001-11-04,,A,71.0,24.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2002-01-25,2002-01-27,,A,64.0,30.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2002-02-04,2002-02-06,,A,66.0,30.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2002-03-01,2002-03-03,,A,64.0,31.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2002-03-22,2002-03-24,,A,65.0,29.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2002-04-05,2002-04-07,,A,60.0,33.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2002-05-20,2002-05-22,,A,61.0,29.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2002-06-28,2002-06-30,,A,63.0,33.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2002-07-05,2002-07-08,,A,58.0,36.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2002-07-26,2002-07-28,,A,52.0,43.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2002-10-21,2002-10-22,,A,49.0,44.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2002-11-08,2002-11-10,,A,55.0,39.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2002-12-09,2002-12-10,,A,49.0,47.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2003-01-03,2003-01-05,,A,49.0,47.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2003-01-10,2003-01-12,,A,48.0,47.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2003-01-23,2003-01-25,,A,46.0,49.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2003-01-31,2003-02-02,,A,47.0,48.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2003-02-03,2003-02-06,,A,44.0,52.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2003-03-14,2003-03-15,,A,44.0,52.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2003-03-24,2003-03-25,,A,52.0,42.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2003-03-29,2003-03-30,,A,49.0,47.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2003-04-14,2003-04-16,,A,49.0,45.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2003-05-05,2003-05-07,,A,53.0,44.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2003-06-12,2003-06-15,,A,48.0,48.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2003-07-07,2003-07-09,,A,48.0,50.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2003-07-18,2003-07-20,,A,45.0,51.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2003-07-25,2003-07-27,,A,46.0,51.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2003-08-25,2003-08-26,,A,45.0,52.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2003-09-08,2003-09-10,,A,45.0,53.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2003-10-06,2003-10-08,,A,42.0,55.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2003-11-03,2003-11-05,,A,47.0,50.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2003-12-05,2003-12-07,,A,48.0,49.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2004-01-02,2004-01-05,,A,54.0,43.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2004-01-29,2004-02-01,,A,43.0,54.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2004-02-09,2004-02-12,,A,45.0,52.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2004-03-26,2004-03-28,,A,42.0,55.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2004-04-16,2004-04-18,,A,46.0,52.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2004-05-02,2004-05-04,,A,41.0,56.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2004-05-07,2004-05-09,,A,41.0,56.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2004-06-03,2004-06-06,,A,41.0,58.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2004-06-21,2004-06-23,,A,47.0,50.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2004-08-09,2004-08-11,,A,46.0,51.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2004-09-24,2004-09-26,,A,49.0,48.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2004-10-14,2004-10-16,,A,46.0,51.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2004-11-07,2004-11-10,,A,47.0,51.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2005-01-07,2005-01-09,,A,50.0,48.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2005-02-04,2005-02-06,,A,50.0,47.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2005-02-07,2005-02-10,,A,45.0,52.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2005-02-25,2005-02-27,,A,48.0,49.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2005-04-01,2005-04-02,,A,41.0,55.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2005-04-29,2005-05-01,,A,43.0,53.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2005-05-20,2005-05-22,,A,40.0,58.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2005-06-24,2005-06-26,,A,41.0,55.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2005-08-28,2005-08-30,,A,38.0,60.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2005-09-08,2005-09-11,,A,39.0,58.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2005-09-16,2005-09-18,,A,35.0,63.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2005-11-11,2005-11-13,,A,37.0,61.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2005-12-09,2005-12-11,,A,40.0,58.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2005-12-16,2005-12-18,,A,41.0,56.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2006-01-20,2006-01-22,,A,39.0,56.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2006-02-06,2006-02-09,,A,40.0,56.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2006-02-28,2006-03-01,,A,40.0,57.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2006-04-07,2006-04-09,,A,39.0,58.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2006-04-28,2006-04-30,,A,34.0,64.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2006-06-09,2006-06-11,,A,39.0,57.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2006-07-21,2006-07-23,,A,39.0,59.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2006-08-18,2006-08-20,,A,39.0,57.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2006-10-06,2006-10-08,,A,40.0,55.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2007-01-05,2007-01-07,,A,45.0,51.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2007-01-12,2007-01-14,,A,45.0,51.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2007-02-01,2007-02-04,,A,41.0,56.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2007-03-23,2007-03-25,,A,41.0,55.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2007-05-04,2007-05-06,,A,39.0,58.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2007-08-13,2007-08-16,,A,35.0,61.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2008-02-11,2008-02-14,,A,27.0,71.0,George W. Bush,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2009-02-09,2009-02-12,,A,59.0,30.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2009-03-27,2009-03-29,,A,56.0,39.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2009-05-29,2009-05-31,,A,55.0,42.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2009-07-17,2009-07-19,,A,47.0,49.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2009-08-06,2009-08-09,,A,48.0,49.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2009-09-11,2009-09-13,,A,46.0,51.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2009-11-20,2009-11-22,,A,44.0,53.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2010-01-08,2010-01-10,,A,40.0,56.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2010-02-01,2010-02-03,,A,36.0,61.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2010-03-26,2010-03-28,,A,37.0,61.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2010-07-27,2010-08-01,,A,39.0,59.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2010-08-05,2010-08-08,,A,38.0,59.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2010-11-19,2010-11-21,,A,35.0,63.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2011-02-02,2011-02-05,,A,37.0,60.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2011-03-25,2011-03-27,,A,39.0,58.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2011-05-12,2011-05-15,,A,37.0,60.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2011-08-11,2011-08-14,,A,26.0,71.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2011-11-03,2011-11-06,,A,30.0,67.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2012-02-02,2012-02-05,,A,38.0,59.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2012-08-09,2012-08-12,,A,36.0,60.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2012-11-03,2012-11-04,,A,45.0,53.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2012-11-15,2012-11-18,,A,44.0,52.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2013-02-07,2013-02-10,,A,39.0,60.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2013-06-01,2013-06-04,,A,42.0,56.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2013-08-07,2013-08-11,,A,35.0,62.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2013-09-05,2013-09-08,,A,42.0,56.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2013-11-07,2013-11-10,,A,39.0,58.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2014-02-06,2014-02-09,,A,41.0,54.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2014-06-05,2014-06-08,,A,34.0,64.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2014-08-07,2014-08-10,,A,35.0,61.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2014-11-06,2014-11-09,,A,33.0,63.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2015-02-08,2015-02-11,,A,43.0,54.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2015-08-05,2015-08-09,,A,41.0,56.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2015-11-04,2015-11-08,,A,44.0,54.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2016-02-03,2016-02-07,,A,46.0,53.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2016-08-03,2016-08-07,,A,48.0,50.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2016-11-09,2016-11-13,,A,50.0,48.0,Barack Obama,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2017-02-01,2017-02-05,,A,48.0,47.0,Donald Trump,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Quinnipiac,2017-02-01,2017-02-05,,RV,44.0,41.0,Donald Trump,released 2017-02-07; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2017-02-16,2017-02-20,,RV,47.0,41.0,Donald Trump,released 2017-02-22; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2017-03-01,2017-03-05,,RV,49.0,41.0,Donald Trump,released 2017-03-07; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2017-03-16,2017-03-20,,RV,42.0,48.0,Donald Trump,released 2017-03-22; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2017-03-23,2017-03-27,1110,A,50.0,47.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2017-03-29,2017-04-02,,RV,41.0,48.0,Donald Trump,released 2017-04-04; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2017-04-13,2017-04-17,,RV,42.0,49.0,Donald Trump,released 2017-04-19; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2017-05-04,2017-05-08,,RV,40.0,52.0,Donald Trump,released 2017-05-10; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2017-05-18,2017-05-22,,RV,44.0,50.0,Donald Trump,released 2017-05-24; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2017-06-01,2017-06-05,,RV,39.0,53.0,Donald Trump,released 2017-06-07; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2017-06-08,2017-06-11,1068,A,43.0,55.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Gallup,2017-06-07,2017-06-11,,A,45.0,53.0,Donald Trump,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Quinnipiac,2017-06-23,2017-06-27,,RV,45.0,49.0,Donald Trump,released 2017-06-29; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2017-07-27,2017-07-31,,RV,41.0,52.0,Donald Trump,released 2017-08-02; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2017-08-11,2017-08-15,,RV,46.0,46.0,Donald Trump,released 2017-08-17; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2017-08-18,2017-08-22,,RV,45.0,49.0,Donald Trump,released 2017-08-24; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Gallup,2017-09-06,2017-09-10,,A,51.0,47.0,Donald Trump,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Quinnipiac,2017-09-21,2017-09-25,,RV,48.0,44.0,Donald Trump,released 2017-09-27; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2017-09-28,2017-10-02,1150,A,42.0,56.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2017-10-05,2017-10-09,,RV,48.0,46.0,Donald Trump,released 2017-10-11; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2017-10-12,2017-10-16,1054,A,41.0,57.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Gallup,2017-11-02,2017-11-08,,A,45.0,51.0,Donald Trump,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Quinnipiac,2017-11-08,2017-11-12,,RV,44.0,49.0,Donald Trump,released 2017-11-14; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2017-12-07,2017-12-11,1020,A,40.0,59.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2017-12-13,2017-12-17,,RV,44.0,51.0,Donald Trump,released 2017-12-19; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2018-01-11,2018-01-15,,RV,48.0,46.0,Donald Trump,released 2018-01-17; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2018-02-01,2018-02-05,,RV,51.0,43.0,Donald Trump,released 2018-02-07; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Gallup,2018-02-01,2018-02-10,,A,51.0,47.0,Donald Trump,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+AP-NORC,2018-02-15,2018-02-19,1337,A,45.0,53.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2018-03-01,2018-03-05,,RV,46.0,49.0,Donald Trump,released 2018-03-07; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2018-03-14,2018-03-19,1122,A,47.0,52.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2018-04-04,2018-04-08,,RV,47.0,48.0,Donald Trump,released 2018-04-10; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2018-05-31,2018-06-04,,RV,49.0,46.0,Donald Trump,released 2018-06-06; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2018-06-14,2018-06-18,,RV,51.0,45.0,Donald Trump,released 2018-06-20; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2018-06-27,2018-07-01,,RV,50.0,45.0,Donald Trump,released 2018-07-03; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2018-07-18,2018-07-22,,RV,49.0,47.0,Donald Trump,released 2018-07-24; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Gallup,2018-08-01,2018-08-12,,A,50.0,47.0,Donald Trump,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+AP-NORC,2018-08-16,2018-08-20,1055,A,51.0,49.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+AP-NORC,2018-10-11,2018-10-14,1152,A,50.0,49.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Gallup,2018-11-01,2018-11-11,,A,53.0,44.0,Donald Trump,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Quinnipiac,2018-11-14,2018-11-18,,RV,53.0,42.0,Donald Trump,released 2018-11-20; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2019-01-09,2019-01-13,,RV,49.0,48.0,Donald Trump,released 2019-01-15; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2019-01-16,2019-01-20,1062,A,44.0,55.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2019-01-23,2019-01-27,,RV,46.0,51.0,Donald Trump,released 2019-01-29; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Gallup,2019-02-01,2019-02-10,,A,52.0,46.0,Donald Trump,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2019-02-12,2019-02-28,,A,56.0,43.0,Donald Trump,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Quinnipiac,2019-02-27,2019-03-03,,RV,49.0,45.0,Donald Trump,released 2019-03-05; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2019-05-15,2019-05-19,,RV,48.0,45.0,Donald Trump,released 2019-05-21; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Gallup,2019-05-15,2019-05-30,,A,50.0,47.0,Donald Trump,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+AP-NORC,2019-06-13,2019-06-17,1116,A,47.0,51.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Gallup,2019-08-01,2019-08-14,,A,53.0,46.0,Donald Trump,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+AP-NORC,2019-08-15,2019-08-18,1060,A,46.0,51.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2019-08-22,2019-08-26,,RV,46.0,49.0,Donald Trump,released 2019-08-28; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2019-09-20,2019-09-23,1286,A,51.0,47.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2019-09-19,2019-09-23,,RV,48.0,47.0,Donald Trump,released 2019-09-25; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2019-10-08,2019-10-12,,RV,49.0,46.0,Donald Trump,released 2019-10-14; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2019-10-17,2019-10-21,,RV,48.0,48.0,Donald Trump,released 2019-10-23; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2019-10-24,2019-10-28,1075,A,54.0,44.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Gallup,2019-11-01,2019-11-14,,A,57.0,42.0,Donald Trump,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Quinnipiac,2019-12-04,2019-12-08,,RV,54.0,42.0,Donald Trump,released 2019-12-10; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2020-01-07,2020-01-11,,RV,57.0,38.0,Donald Trump,released 2020-01-13; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2020-01-16,2020-01-21,1353,A,56.0,43.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Gallup,2020-01-16,2020-01-29,,A,63.0,35.0,Donald Trump,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Quinnipiac,2020-02-04,2020-02-08,,RV,54.0,42.0,Donald Trump,released 2020-02-10; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Gallup,2020-02-03,2020-02-16,,A,58.0,41.0,Donald Trump,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Quinnipiac,2020-03-03,2020-03-07,,RV,54.0,42.0,Donald Trump,released 2020-03-09; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2020-03-26,2020-03-29,1057,A,56.0,43.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2020-04-02,2020-04-06,,RV,51.0,44.0,Donald Trump,released 2020-04-08; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2020-04-16,2020-04-20,1057,A,52.0,47.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+AP-NORC,2020-05-14,2020-05-18,1056,A,49.0,50.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2020-05-14,2020-05-18,,RV,50.0,47.0,Donald Trump,released 2020-05-20; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Gallup,2020-05-28,2020-06-04,,A,47.0,51.0,Donald Trump,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+AP-NORC,2020-06-11,2020-06-15,1310,A,49.0,50.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2020-06-12,2020-06-16,,RV,52.0,45.0,Donald Trump,released 2020-06-18; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2020-07-09,2020-07-13,,RV,44.0,53.0,Donald Trump,released 2020-07-15; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2020-07-16,2020-07-20,1057,A,48.0,51.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Gallup,2020-07-30,2020-08-12,,A,48.0,51.0,Donald Trump,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+AP-NORC,2020-08-17,2020-08-19,1075,A,47.0,52.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+AP-NORC,2020-09-11,2020-09-14,1108,A,50.0,49.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Gallup,2020-09-14,2020-09-28,,A,54.0,45.0,Donald Trump,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+AP-NORC,2020-10-08,2020-10-12,1121,A,49.0,51.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Gallup,2020-10-16,2020-10-27,,A,52.0,46.0,Donald Trump,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Quinnipiac,2020-12-04,2020-12-08,,RV,52.0,42.0,Donald Trump,released 2020-12-10; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Gallup,2021-02-03,2021-02-18,,A,54.0,44.0,Joe Biden,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2021-08-02,2021-08-17,,A,46.0,54.0,Joe Biden,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2021-11-01,2021-11-16,,A,38.0,61.0,Joe Biden,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2022-02-01,2022-02-17,,A,37.0,62.0,Joe Biden,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2022-03-01,2022-03-18,,A,36.0,63.0,Joe Biden,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2022-08-01,2022-08-23,,A,31.0,67.0,Joe Biden,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2023-02-01,2023-02-23,,A,34.0,64.0,Joe Biden,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2023-03-01,2023-03-23,,A,32.0,67.0,Joe Biden,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2023-08-01,2023-08-23,,A,37.0,63.0,Joe Biden,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2023-11-01,2023-11-21,,A,32.0,67.0,Joe Biden,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2024-02-01,2024-02-20,,A,36.0,61.0,Joe Biden,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2024-03-01,2024-03-20,,A,37.0,61.0,Joe Biden,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2024-11-06,2024-11-20,,A,38.0,59.0,Joe Biden,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2025-02-03,2025-02-16,,A,42.0,54.0,Donald Trump,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Quinnipiac,2025-02-13,2025-02-17,,RV,44.0,48.0,Donald Trump,released 2025-02-19; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2025-03-07,2025-03-11,,RV,41.0,54.0,Donald Trump,released 2025-03-13; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Gallup,2025-03-03,2025-03-16,,A,41.0,59.0,Donald Trump,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+AP-NORC,2025-03-20,2025-03-24,1229,A,40.0,58.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2025-04-03,2025-04-07,,RV,40.0,55.0,Donald Trump,released 2025-04-09; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2025-04-17,2025-04-21,1260,A,37.0,61.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+AP-NORC,2025-05-01,2025-05-05,1175,A,36.0,63.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+AP-NORC,2025-06-05,2025-06-09,1158,A,38.0,60.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2025-06-05,2025-06-09,,RV,40.0,56.0,Donald Trump,released 2025-06-11; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2025-06-20,2025-06-24,,RV,39.0,56.0,Donald Trump,released 2025-06-26; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2025-07-10,2025-07-14,1437,A,38.0,60.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2025-07-10,2025-07-14,,RV,42.0,55.0,Donald Trump,released 2025-07-16; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Gallup,2025-07-07,2025-07-21,,A,37.0,61.0,Donald Trump,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+Gallup,2025-08-01,2025-08-20,,A,37.0,59.0,Donald Trump,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+AP-NORC,2025-08-21,2025-08-25,1182,A,43.0,54.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2025-08-21,2025-08-25,,RV,39.0,57.0,Donald Trump,released 2025-08-27; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2025-09-11,2025-09-15,1183,A,37.0,62.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2025-09-18,2025-09-22,,RV,39.0,56.0,Donald Trump,released 2025-09-24; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2025-10-09,2025-10-13,1289,A,36.0,62.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2025-10-16,2025-10-20,,RV,38.0,57.0,Donald Trump,released 2025-10-22; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2025-11-06,2025-11-10,1143,A,33.0,67.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Gallup,2025-11-03,2025-11-25,,A,36.0,62.0,Donald Trump,field,https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx
+AP-NORC,2025-12-04,2025-12-08,1146,A,31.0,67.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2025-12-11,2025-12-15,,RV,40.0,57.0,Donald Trump,released 2025-12-17; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2026-01-08,2026-01-11,1203,A,37.0,62.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2026-01-08,2026-01-12,,RV,42.0,53.0,Donald Trump,released 2026-01-14; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Quinnipiac,2026-01-29,2026-02-02,,RV,39.0,56.0,Donald Trump,released 2026-02-04; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2026-02-05,2026-02-08,1156,A,39.0,59.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2026-03-03,2026-03-07,,RV,39.0,58.0,Donald Trump,released 2026-03-09; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+AP-NORC,2026-03-19,2026-03-23,1150,A,38.0,61.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2026-03-19,2026-03-23,,RV,38.0,58.0,Donald Trump,released 2026-03-25; field dates approximate,https://poll.qu.edu/images/polling/us/us03252026_trends_ueek31.pdf
+Economist/YouGov,2026-04-03,2026-04-06,,A,37.0,56.0,Donald Trump,field,https://yougov.com/en-us/articles/54485-inflation-americans-most-important-political-issue-one-where-donald-trump-particularly-unpopular-april-3-6-2026
+Quinnipiac,2026-04-09,2026-04-13,,RV,38.0,57.0,Donald Trump,released 2026-04-15; field dates approximate,https://poll.qu.edu/images/polling/us/us05202026_ugus99.pdf
+AP-NORC,2026-04-16,2026-04-20,2596,A,30.0,70.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+AP-NORC,2026-05-14,2026-05-18,1117,A,33.0,67.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/05/May-2026-Topline-.pdf
+Quinnipiac,2026-05-14,2026-05-18,1106,RV,33.0,64.0,Donald Trump,field,https://poll.qu.edu/images/polling/us/us05202026_ugus99.pdf
+Economist/YouGov,2026-06-05,2026-06-08,,A,29.0,63.0,Donald Trump,field,https://yougov.com/en-us/articles/54935-record-63-percent-americans-disapprove-donald-trump-handling-economy-june-5-8-2026-economist-yougov-poll
+AP-NORC,2026-06-11,2026-06-17,3040,A,33.0,66.0,Donald Trump,field,https://apnorc.org/wp-content/uploads/2026/08/July-2026-Topline-Final.pdf

@@ -1,0 +1,2 @@
+expected inflation before 1978: median = -0.032 + 0.790 x mean (r = 0.95 over 1978 on)
+most important problem before 2001: Gallup scale = 10.70 + 0.959 x dataset share (r = 0.94 over 300 overlapping surveys)

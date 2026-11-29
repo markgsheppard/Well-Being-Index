@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """Build data/sentiment.json for sentiment.html.
 
-Pulls consumer-survey series from FRED, recession contracts from Kalshi and
-Polymarket, and reads the hand-maintained files data/polls.csv and
-data/manual_series.csv. Standard library only, so it runs anywhere:
+Combines long-running surveys and polls (tidy series in data/history/series,
+produced by scripts/history/), a hand-kept list of current polls
+(data/polls.csv) and live recession contracts from Kalshi and Polymarket into
+one composite index. Standard library only:
 
     python scripts/update_sentiment.py
 
-If a source cannot be reached, the last saved copy of that source is reused
-and a warning is written into the output file.
+If a live source cannot be reached, the last saved copy of it is reused and a
+note is written into the output file.
 """
 import csv
-import io
 import json
 import math
 import os
@@ -26,38 +26,101 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "data", "sentiment.json")
 POLLS_CSV = os.path.join(ROOT, "data", "polls.csv")
 MANUAL_CSV = os.path.join(ROOT, "data", "manual_series.csv")
+SERIES_DIR = os.path.join(ROOT, "data", "history", "series")
 
 # ----------------------------------------------------------------- settings
-BASELINE_START = date(1978, 1, 1)   # index = 100 at the average since this date
+BASELINE_START = date(1978, 1, 1)   # index = 100 where a source sits at its average since this date
 DISPLAY_START = date(1952, 11, 1)   # first Michigan reading; earliest date shown
-DAILY_FROM = date(2025, 1, 1)       # daily points from here; twice a month before
+DAILY_FROM = date(2025, 1, 1)       # daily points from here; monthly before, to keep the file small
 TREND_DAYS = 14                     # trailing moving average on the composite
 MARKET_SMOOTH_DAYS = 7              # trailing average on prediction-market odds
-POLL_HALF_LIFE = 14                 # days for a poll's weight to halve
-POLL_WINDOW = 45                    # polls older than this drop out of the average
-POLL_MIN = 3                        # polls needed before an average is reported
-MAX_STALE_DAYS = 100                # a monthly series older than this drops out
-LONG_COVERAGE = 0.5                 # share of the baseline a series must cover
-                                    # to be standardized on its own history
-MIN_GROUPS = 1                      # types of source needed for a headline value
-GROUP_WEIGHTS = {"surveys": 1.0, "polls": 1.0, "markets": 1.0}
+POLL_MIN_BW = 14                    # days: narrowest smoothing window for the poll average
+POLL_MAX_BW = 120                   # days: widest
+POLL_NEIGHBORS = 3                  # the window widens until it holds this many polls
+POLL_REACH = 200                    # no average is reported further than this from any poll
 
-# direction: +1 when a higher number means better sentiment, -1 when worse
-FRED_SERIES = [
-    {"id": "umich_sentiment", "fred": "UMCSENT", "group": "surveys", "direction": 1,
-     "label": "Michigan Consumer Sentiment", "unit": "index",
-     "source": "University of Michigan via FRED",
-     "source_url": "https://fred.stlouisfed.org/series/UMCSENT"},
-    {"id": "umich_inflation_exp", "fred": "MICH", "group": "surveys", "direction": -1,
-     "label": "Expected Inflation, Next 12 Months", "unit": "percent",
-     "source": "University of Michigan via FRED",
-     "source_url": "https://fred.stlouisfed.org/series/MICH"},
+GROUPS = {"surveys": "Consumer surveys",
+          "approval": "Economic approval",
+          "recession": "Recession expectations"}
+
+# weight: 3 for the two headline confidence indexes, 2 for other measures of
+#         public opinion, 1 for forecasters and prediction markets.
+# direction: +1 when a higher number means better sentiment, -1 when worse.
+# anchor: True for sources with a full record since 1978; these define the
+#         scale, and every other source is matched to them where they overlap.
+# max_gap: readings further apart than this many days are not joined up.
+# stale: days the newest reading is carried forward before the source drops out.
+SOURCES = [
+    {"id": "umich_sentiment", "file": "umich_ics.csv", "group": "surveys", "weight": 3, "direction": 1,
+     "anchor": True, "max_gap": 200, "stale": 75, "unit": "index",
+     "label": "Michigan Consumer Sentiment", "short": "Michigan sentiment",
+     "source": "University of Michigan Surveys of Consumers",
+     "source_url": "https://www.sca.isr.umich.edu/tables.html",
+     "note": "Higher means more confident. A few readings a year until 1978, monthly since."},
+    {"id": "gallup_eci", "file": "gallup_eci.csv", "group": "surveys", "weight": 3, "direction": 1,
+     "anchor": False, "max_gap": 400, "stale": 100, "unit": "index",
+     "label": "Gallup Economic Confidence Index", "short": "Gallup confidence",
+     "source": "Gallup", "source_url": "https://news.gallup.com/poll/1609/consumer-views-economy.aspx",
+     "note": "Scale from -100 to +100, computed from Gallup's two published questions. "
+             "Readings are sparse from 2009 to 2016."},
+    {"id": "gallup_finances", "file": "gallup_finances.csv", "group": "surveys", "weight": 2, "direction": 1,
+     "anchor": False, "max_gap": 560, "stale": 400, "unit": "points",
+     "label": "Better Off Than a Year Ago, Net", "short": "Personal finances",
+     "source": "Gallup", "source_url": "https://news.gallup.com/poll/1621/personal-financial-situation.aspx",
+     "note": "Share saying they are financially better off than a year ago minus the share worse off."},
+    {"id": "umich_inflation_exp", "file": "umich_px1.csv", "group": "surveys", "weight": 2, "direction": -1,
+     "anchor": True, "max_gap": 200, "stale": 75, "unit": "percent",
+     "label": "Expected Inflation, Next 12 Months", "short": "Expected inflation",
+     "source": "University of Michigan Surveys of Consumers",
+     "source_url": "https://www.sca.isr.umich.edu/tables.html",
+     "note": "Median expected price change; counted as negative for sentiment. "
+             "Before 1978 the survey's mean is restated on the median's scale."},
+    {"id": "mip_economy", "file": "mip_economy.csv", "group": "surveys", "weight": 2, "direction": -1,
+     "anchor": True, "max_gap": 560, "stale": 100, "unit": "percent",
+     "label": "Economy Named the Most Important Problem", "short": "Economy as top problem",
+     "source": "Gallup; Most Important Problem Dataset",
+     "source_url": "https://news.gallup.com/poll/1675/most-important-problem.aspx",
+     "note": "Share naming an economic issue as the country's top problem; counted as negative. "
+             "Before 2001 it comes from the Most Important Problem Dataset, restated on Gallup's scale."},
+    {"id": "umich_govt", "file": "umich_govt.csv", "group": "approval", "weight": 2, "direction": 1,
+     "anchor": True, "max_gap": 200, "stale": 75, "unit": "index",
+     "label": "Rating of Government Economic Policy", "short": "Government economic policy",
+     "source": "University of Michigan Surveys of Consumers",
+     "source_url": "https://data.sca.isr.umich.edu/tables.php",
+     "note": "Share saying the government is doing a good job on economic policy minus the share "
+             "saying a poor job, plus 100."},
+    {"id": "econ_approval", "kind": "approval", "group": "approval", "weight": 2, "direction": 1,
+     "anchor": False, "unit": "points",
+     "label": "Net Approval of the President on the Economy", "short": "Economy approval polls",
+     "source": "Gallup; RealClearPolitics averages; data/polls.csv",
+     "source_url": "https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx",
+     "note": "Approve minus disapprove. Gallup polls from 2001, RealClearPolitics' averages for "
+             "2012 to January 2025, and a hand-kept list of polls since."},
+    {"id": "umich_unemployment_exp", "file": "umich_umex.csv", "group": "recession", "weight": 2,
+     "direction": -1, "anchor": True, "max_gap": 200, "stale": 75, "unit": "points",
+     "label": "Expecting More Unemployment, Net", "short": "Unemployment expectations",
+     "source": "University of Michigan Surveys of Consumers",
+     "source_url": "https://data.sca.isr.umich.edu/tables.php",
+     "note": "Share expecting more unemployment in the year ahead minus the share expecting less; "
+             "counted as negative."},
+    {"id": "spf_anxious", "file": "spf_anxious.csv", "group": "recession", "weight": 1, "direction": -1,
+     "anchor": True, "max_gap": 200, "stale": 150, "unit": "percent",
+     "label": "Forecasters' Odds of a Downturn Next Quarter", "short": "Forecaster recession odds",
+     "source": "Federal Reserve Bank of Philadelphia, Survey of Professional Forecasters",
+     "source_url": "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/anxious-index",
+     "note": "The 'anxious index': the average probability forecasters give to falling real GDP in "
+             "the quarter after the survey; counted as negative."},
 ]
-MANUAL_SERIES = {
-    "gallup_eci": {"group": "surveys", "direction": 1, "unit": "index",
-                   "label": "Gallup Economic Confidence Index", "source": "Gallup",
-                   "source_url": "https://news.gallup.com/poll/1609/consumer-views-economy.aspx"},
+MARKET_WEIGHT = 1
+# Series added by hand in data/manual_series.csv join the index when listed here.
+MANUAL_SOURCES = {
+    "conference_board_cci": {"group": "surveys", "weight": 3, "direction": 1, "anchor": False,
+                             "max_gap": 200, "stale": 75, "unit": "index",
+                             "label": "Conference Board Consumer Confidence", "short": "Conference Board",
+                             "source": "The Conference Board", "source_url": "",
+                             "note": "Index, 1985 = 100. Entered by hand."},
 }
+
 KALSHI_API = "https://api.elections.kalshi.com/trade-api/v2"
 KALSHI_SERIES = ["KXRECSSNBER"]
 POLY_GAMMA = "https://gamma-api.polymarket.com"
@@ -143,42 +206,6 @@ def pick(d, name):
         if p is not None:
             return p
     return None
-
-
-# ----------------------------------------------------------------- FRED
-def fetch_fred(series_id):
-    """FRED API when FRED_API_KEY is set; otherwise the public CSV download.
-
-    The CSV download often times out from cloud servers such as GitHub's, so the
-    daily job needs the key (repository secret FRED_API_KEY).
-    """
-    obs = []
-    key = os.environ.get("FRED_API_KEY")
-    if key:
-        js = get_json("https://api.stlouisfed.org/fred/series/observations",
-                      {"series_id": series_id, "api_key": key, "file_type": "json",
-                       "observation_start": "1952-01-01"})
-        for o in js.get("observations", []):
-            try:
-                obs.append([o["date"], float(o["value"])])
-            except ValueError:
-                pass
-    else:
-        try:
-            txt = http_get("https://fred.stlouisfed.org/graph/fredgraph.csv",
-                           {"id": series_id, "cosd": "1952-01-01"}, tries=1, timeout=20)
-        except Exception:  # noqa: BLE001
-            raise RuntimeError("FRED did not respond and no FRED_API_KEY is set")
-        for row in csv.reader(io.StringIO(txt)):
-            if len(row) < 2 or not re.match(r"\d{4}-\d{2}-\d{2}", row[0]):
-                continue
-            try:
-                obs.append([row[0], float(row[1])])
-            except ValueError:
-                pass
-    if not obs:
-        raise RuntimeError("no observations for " + series_id)
-    return obs
 
 
 # ----------------------------------------------------------------- Kalshi
@@ -332,54 +359,53 @@ def implied_12m(contracts):
     return series, used
 
 
-# ----------------------------------------------------------------- polls
-def read_polls():
-    polls = []
-    with open(POLLS_CSV, newline="", encoding="utf-8") as f:
-        for i, r in enumerate(csv.DictReader(f), start=2):
-            try:
-                if not (r.get("pollster") or "").strip():
-                    continue
-                n = (r.get("sample_size") or "").replace(",", "").strip()
-                polls.append({
-                    "pollster": r["pollster"].strip(),
-                    "start": d2s(s2d(r["start_date"].strip())),
-                    "end": d2s(s2d(r["end_date"].strip())),
-                    "n": int(float(n)) if n else None,
-                    "pop": (r.get("population") or "").strip().upper(),
-                    "approve": float(r["approve"]), "disapprove": float(r["disapprove"]),
-                    "source": (r.get("source") or "").strip()})
-            except Exception as e:  # noqa: BLE001
-                warn("polls.csv line %d skipped: %s" % (i, e))
-    polls.sort(key=lambda p: (p["end"], p["pollster"]))
-    return polls
-
-
-def poll_average(polls):
-    """Recency- and sample-weighted average, using only polls finished by each day."""
+# ----------------------------------------------------------------- series from files
+def read_series(name, value_col="value"):
+    """Readings from data/history/series as (date, value), oldest first."""
+    path = os.path.join(SERIES_DIR, name)
     out = []
-    if not polls:
-        return out
-    items = [(s2d(p["end"]), p) for p in polls]
-    for day in daterange(min(d for d, _ in items), TODAY):
-        live = [(d, p) for d, p in items if d <= day and (day - d).days <= POLL_WINDOW]
-        if len(live) < POLL_MIN:
-            continue
-        counts = {}
-        for d, p in live:
-            if (day - d).days <= 30:
-                counts[p["pollster"]] = counts.get(p["pollster"], 0) + 1
-        wsum = a = dis = 0.0
-        for d, p in live:
-            w = 0.5 ** ((day - d).days / float(POLL_HALF_LIFE))
-            w *= math.sqrt(min(p["n"] or 600, 3000) / 600.0)
-            w /= math.sqrt(max(counts.get(p["pollster"], 1), 1))
-            wsum += w
-            a += w * p["approve"]
-            dis += w * p["disapprove"]
-        out.append({"d": d2s(day), "approve": round(a / wsum, 2),
-                    "disapprove": round(dis / wsum, 2),
-                    "net": round((a - dis) / wsum, 2), "n": len(live)})
+    with open(path, newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            try:
+                out.append((s2d(r["date"]), float(r[value_col])))
+            except (KeyError, ValueError):
+                continue
+    out.sort()
+    return out
+
+
+def monthly_means(points):
+    """Average readings that fall in the same calendar month."""
+    buckets = {}
+    for d, v in points:
+        buckets.setdefault((d.year, d.month), []).append((d, v))
+    out = []
+    for key in sorted(buckets):
+        ds = [d.toordinal() for d, _ in buckets[key]]
+        out.append((date.fromordinal(int(round(mean(ds)))), mean([v for _, v in buckets[key]])))
+    return out
+
+
+def daily_path(points, max_gap, stale):
+    """A value for every day: straight lines between readings, then carried forward.
+
+    Readings more than max_gap days apart are not joined; the earlier one is held
+    for up to `stale` days instead, as is the newest reading.
+    """
+    out = {}
+    for i, (d, v) in enumerate(points):
+        if i + 1 < len(points):
+            d1, v1 = points[i + 1]
+            gap = (d1 - d).days
+            if gap <= max_gap:
+                for k in range(gap):
+                    out[d + timedelta(days=k)] = v + (v1 - v) * k / float(gap)
+                continue
+            last = min(d + timedelta(days=stale), d1 - timedelta(days=1))
+        else:
+            last = min(d + timedelta(days=stale), TODAY)
+        for day in daterange(d, last):
+            out[day] = v
     return out
 
 
@@ -392,8 +418,7 @@ def read_manual():
             try:
                 if not (r.get("series") or "").strip():
                     continue
-                series.setdefault(r["series"].strip(), []).append(
-                    [d2s(s2d(r["date"].strip())), float(r["value"])])
+                series.setdefault(r["series"].strip(), []).append((s2d(r["date"].strip()), float(r["value"])))
             except Exception as e:  # noqa: BLE001
                 warn("manual_series.csv line %d skipped: %s" % (i, e))
     for v in series.values():
@@ -401,19 +426,96 @@ def read_manual():
     return series
 
 
-# ----------------------------------------------------------------- composite
-def step_fill(obs, max_stale):
-    """Carry each reading forward until the next one, up to max_stale days."""
+# ----------------------------------------------------------------- economy approval
+def read_polls():
+    """Individual polls: Gallup's back to 2001 plus the hand-kept current list."""
+    polls = []
+    for path, hand in ((os.path.join(SERIES_DIR, "econ_approval_gallup.csv"), False), (POLLS_CSV, True)):
+        if not os.path.exists(path):
+            continue
+        with open(path, newline="", encoding="utf-8") as f:
+            for i, r in enumerate(csv.DictReader(f), start=2):
+                try:
+                    if not (r.get("pollster") or "").strip():
+                        continue
+                    n = (r.get("sample_size") or "").replace(",", "").strip()
+                    polls.append({
+                        "pollster": r["pollster"].strip(),
+                        "start": d2s(s2d(r["start_date"].strip())),
+                        "end": d2s(s2d(r["end_date"].strip())),
+                        "n": int(float(n)) if n else None,
+                        "pop": (r.get("population") or "").strip().upper(),
+                        "approve": float(r["approve"]), "disapprove": float(r["disapprove"]),
+                        "source": (r.get("source") or "").strip()})
+                except Exception as e:  # noqa: BLE001
+                    if hand:
+                        warn("polls.csv line %d skipped: %s" % (i, e))
+    polls.sort(key=lambda p: (p["end"], p["pollster"]))
+    return polls
+
+
+def read_rcp():
+    path = os.path.join(SERIES_DIR, "econ_approval_rcp.csv")
     out = {}
-    pts = [(s2d(d), v) for d, v in obs]
-    for i, (d, v) in enumerate(pts):
-        nxt = pts[i + 1][0] if i + 1 < len(pts) else TODAY + timedelta(days=1)
-        end = min(nxt - timedelta(days=1), d + timedelta(days=max_stale), TODAY)
-        for day in daterange(d, end):
-            out[day] = v
+    if os.path.exists(path):
+        with open(path, newline="", encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                try:
+                    out[s2d(r["date"])] = (float(r["approve"]), float(r["disapprove"]))
+                except (KeyError, ValueError):
+                    continue
     return out
 
 
+def approval_average(polls, published):
+    """Daily approve and disapprove on the economy.
+
+    Where a published multi-pollster average exists it is used as is. Elsewhere
+    the average is a smoothed mean of the polls around each day: the window
+    widens until it holds a few polls, larger samples count for more, and a
+    pollster with several polls close together counts for less each time.
+    """
+    out = []
+    items = [(s2d(p["end"]), p) for p in polls]
+    if not items and not published:
+        return out
+    first = min([d for d, _ in items] + list(published))
+    for day in daterange(first, TODAY):
+        if day in published:
+            a, dis = published[day]
+            out.append({"d": d2s(day), "approve": round(a, 2), "disapprove": round(dis, 2),
+                        "net": round(a - dis, 2), "n": None})
+            continue
+        near = sorted(((abs((day - d).days), d, p) for d, p in items if abs((day - d).days) <= POLL_REACH),
+                      key=lambda t: t[0])
+        if not near:
+            continue
+        bw = near[min(len(near), POLL_NEIGHBORS) - 1][0]
+        bw = float(min(max(bw, POLL_MIN_BW), POLL_MAX_BW))
+        counts = {}
+        for dist, d, p in near:
+            if dist <= 30:
+                counts[p["pollster"]] = counts.get(p["pollster"], 0) + 1
+        wsum = a = dis = 0.0
+        used = 0
+        for dist, d, p in near:
+            if dist > 3 * bw:
+                continue
+            w = math.exp(-0.5 * (dist / bw) ** 2)
+            w *= math.sqrt(min(p["n"] or 600, 3000) / 600.0)
+            w /= math.sqrt(max(counts.get(p["pollster"], 1), 1))
+            wsum += w
+            a += w * p["approve"]
+            dis += w * p["disapprove"]
+            used += 1
+        if wsum <= 0:
+            continue
+        out.append({"d": d2s(day), "approve": round(a / wsum, 2), "disapprove": round(dis / wsum, 2),
+                    "net": round((a - dis) / wsum, 2), "n": used})
+    return out
+
+
+# ----------------------------------------------------------------- composite
 def trailing_mean(series, days):
     out = {}
     for day in series:
@@ -423,65 +525,64 @@ def trailing_mean(series, days):
     return out
 
 
-def combine(zmaps, comps, min_groups=1):
-    """Average components within a group, then groups by weight."""
-    days = set()
-    for z in zmaps.values():
-        days.update(z)
-    total, groups = {}, {}
-    for day in sorted(days):
-        by_group = {}
-        for cid, z in zmaps.items():
-            if day in z:
-                by_group.setdefault(comps[cid]["group"], []).append(z[day])
-        num = den = 0.0
-        for g, vals in by_group.items():
-            gz = mean(vals)
-            groups.setdefault(g, {})[day] = gz
-            num += GROUP_WEIGHTS.get(g, 1.0) * gz
-            den += GROUP_WEIGHTS.get(g, 1.0)
-        if den and len(by_group) >= min_groups:
-            total[day] = num / den
-    return total, groups
+def weighted(zmaps, comps, ids):
+    """Weighted average of the standardized sources available on each day."""
+    num, den = {}, {}
+    for cid in ids:
+        w = float(comps[cid]["weight"])
+        for d, z in zmaps[cid].items():
+            num[d] = num.get(d, 0.0) + w * z
+            den[d] = den.get(d, 0.0) + w
+    return {d: num[d] / den[d] for d in num}
 
 
-def build_composite(comps):
+def standardize(comps):
+    """Put every source on one scale.
+
+    Sources with a full record since 1978 are measured against their own average
+    and spread over that period. Every other source is matched to those anchors
+    over the days where both exist: it is given the level the anchors showed
+    then and the spread a typical anchor showed then, so that a source which
+    only exists in good or bad years does not drag the index up or down.
+    """
     window = list(daterange(BASELINE_START, TODAY))
-    zmaps, long_ids, short_ids = {}, [], []
-    for cid, c in comps.items():
-        inwin = [c["daily"][d] for d in window if d in c["daily"]]
-        c["coverage"] = round(len(inwin) / float(len(window)), 3)
-        if len(inwin) < 20 or stdev(inwin) == 0:
-            warn("%s has too little history to enter the index" % c["label"])
-            continue
-        (long_ids if c["coverage"] >= LONG_COVERAGE else short_ids).append(cid)
-    if not long_ids:
-        long_ids, short_ids = short_ids, []
-    for cid in long_ids:
+    zmaps = {}
+    anchors = [cid for cid, c in comps.items() if c["anchor"]]
+    for cid in anchors:
         c = comps[cid]
         vals = [c["daily"][d] for d in window if d in c["daily"]]
+        if len(vals) < 365 or stdev(vals) == 0:
+            warn("%s has too little history to anchor the index" % c["label"])
+            c["anchor"] = False
+            continue
         m, s = mean(vals), stdev(vals)
-        zmaps[cid] = {d: c["direction"] * (v - m) / s
-                      for d, v in c["daily"].items() if d >= DISPLAY_START}
-        c["standardized"] = "own history since %s" % d2s(BASELINE_START)
-    anchor, _ = combine({k: zmaps[k] for k in long_ids}, comps)
-    for cid in short_ids:
-        c = comps[cid]
-        days = [d for d in window if d in c["daily"] and d in anchor]
+        zmaps[cid] = {d: c["direction"] * (v - m) / s for d, v in c["daily"].items() if d >= DISPLAY_START}
+        c["standardized"] = "its own average since %d" % BASELINE_START.year
+    anchors = [cid for cid in anchors if cid in zmaps]
+    if not anchors:
+        raise SystemExit("no anchor sources available")
+    anchor_avg = weighted(zmaps, comps, anchors)
+    for cid, c in comps.items():
+        if cid in zmaps:
+            continue
+        days = [d for d in window if d in c["daily"] and d in anchor_avg]
         vals = [c["daily"][d] for d in days]
+        if len(days) < 60 or stdev(vals) == 0:
+            warn("%s has too little history to enter the index" % c["label"])
+            continue
         m, s = mean(vals), stdev(vals)
-        am = mean([anchor[d] for d in days])
-        asd = stdev([anchor[d] for d in days]) or 1.0
-        zmaps[cid] = {d: am + asd * c["direction"] * (v - m) / s
+        level = mean([anchor_avg[d] for d in days])
+        spreads, weights = [], []
+        for a in anchors:
+            za = [zmaps[a][d] for d in days if d in zmaps[a]]
+            if len(za) > 30:
+                spreads.append(stdev(za) * comps[a]["weight"])
+                weights.append(comps[a]["weight"])
+        spread = sum(spreads) / sum(weights) if weights else 1.0
+        zmaps[cid] = {d: level + spread * c["direction"] * (v - m) / s
                       for d, v in c["daily"].items() if d >= DISPLAY_START}
-        c["standardized"] = ("spliced in from %s at the level of the longer-running "
-                             "components" % d2s(min(days)))
-    # the headline starts once two types of source are available, so that it
-    # never rests on a single series
-    total, groups = combine(zmaps, comps, min_groups=MIN_GROUPS)
-    if not total:
-        total, groups = combine(zmaps, comps)
-    return total, groups, zmaps
+        c["standardized"] = "matched to the long-running sources from %s" % d2s(min(days))
+    return zmaps
 
 
 # ----------------------------------------------------------------- main
@@ -506,54 +607,47 @@ def main():
             else:
                 warn("%s could not be loaded and is left out." % name)
 
-    for s in FRED_SERIES:
-        load("fred:" + s["fred"], s["label"] + " (FRED)", lambda s=s: fetch_fred(s["fred"]))
     load("kalshi", "Kalshi recession contracts", fetch_kalshi)
     load("polymarket", "Polymarket recession contracts", fetch_polymarket)
 
     comps = {}
 
-    def add(cid, meta, daily, points, extra=None):
-        if not daily:
+    def add(cid, meta, daily, points, **extra):
+        if not daily or not points:
             return
-        last = max(daily)
-        comps[cid] = dict(meta, id=cid, daily=daily, points=points,
-                          latest={"d": points[-1][0], "v": points[-1][1]},
-                          current=(TODAY - last).days <= 3, **(extra or {}))
+        c = {k: meta[k] for k in ("group", "weight", "direction", "anchor", "unit", "label", "short",
+                                  "source", "source_url", "note")}
+        c.update(id=cid, daily=daily, points=points, **extra)
+        comps[cid] = c
 
-    for s in FRED_SERIES:
-        obs = raw.get("fred:" + s["fred"])
-        if obs:
-            meta = {k: s[k] for k in ("group", "direction", "label", "unit", "source", "source_url")}
-            pts = [o for o in obs if s2d(o[0]) >= DISPLAY_START]
-            add(s["id"], meta, step_fill(obs, MAX_STALE_DAYS), pts)
-
-    # hand-entered readings; a series fetched live above takes precedence
-    fred_meta = {f["id"]: {k: f[k] for k in ("group", "direction", "label", "unit", "source", "source_url")}
-                 for f in FRED_SERIES}
-    manual = read_manual()
-    for sid, obs in manual.items():
-        if sid in comps:
+    # long-running series kept as files
+    for s in SOURCES:
+        if s.get("kind") == "approval":
             continue
-        meta = fred_meta.get(sid) or MANUAL_SERIES.get(sid, {"group": "surveys", "direction": 1, "unit": "index",
-                                       "label": sid, "source": "manual_series.csv",
-                                       "source_url": ""})
-        add(sid, dict(meta), step_fill(obs, MAX_STALE_DAYS), obs)
+        try:
+            pts = monthly_means(read_series(s["file"]))
+        except FileNotFoundError:
+            warn("%s is missing its data file and is left out." % s["label"])
+            continue
+        add(s["id"], s, daily_path(pts, s["max_gap"], s["stale"]), pts)
 
-    for f in FRED_SERIES:
-        if f["id"] in comps and ("fred:" + f["fred"]) not in raw:
-            WARNINGS[:] = [w for w in WARNINGS if not w.startswith(f["label"] + " (FRED)")]
-            WARNINGS.append("%s is using hand-entered readings until the FRED key is set." % f["label"])
+    # series entered by hand
+    for sid, obs in read_manual().items():
+        meta = MANUAL_SOURCES.get(sid)
+        if not meta:
+            warn("manual series %r is not configured and is left out." % sid)
+            continue
+        pts = monthly_means(obs)
+        add(sid, meta, daily_path(pts, meta["max_gap"], meta["stale"]), pts)
 
+    # approval of the president's handling of the economy
     polls = read_polls()
-    avg = poll_average(polls)
+    avg = approval_average(polls, read_rcp())
+    meta = next(s for s in SOURCES if s.get("kind") == "approval")
     if avg:
-        add("econ_approval",
-            {"group": "polls", "direction": 1, "unit": "points",
-             "label": "Net Approval of the President on the Economy",
-             "source": "Poll average, data/polls.csv", "source_url": ""},
-            {s2d(a["d"]): a["net"] for a in avg}, [[a["d"], a["net"]] for a in avg])
+        add("econ_approval", meta, {s2d(a["d"]): a["net"] for a in avg}, [(s2d(a["d"]), a["net"]) for a in avg])
 
+    # prediction markets
     market_detail = []
     for key, name in (("kalshi", "Kalshi"), ("polymarket", "Polymarket")):
         contracts = raw.get(key)
@@ -564,12 +658,12 @@ def main():
             continue
         sm = trailing_mean(p12, MARKET_SMOOTH_DAYS)
         daily = {d: 100 * v for d, v in sm.items()}
-        pts = [[d2s(d), round(daily[d], 2)] for d in sorted(daily)]
         add(key + "_recession",
-            {"group": "markets", "direction": -1, "unit": "percent",
-             "label": "%s: Recession Odds, Annualized" % name,
-             "source": name, "source_url": contracts[-1].get("url", "")},
-            daily, pts)
+            {"group": "recession", "weight": MARKET_WEIGHT, "direction": -1, "anchor": False, "unit": "percent",
+             "label": "%s: Recession Odds, Annualized" % name, "short": "%s recession odds" % name,
+             "source": name, "source_url": contracts[-1].get("url", ""),
+             "note": "Contract prices restated as an annual probability; counted as negative."},
+            daily, sorted(daily.items()))
         market_detail.append({
             "platform": name,
             "contracts": [{k: c[k] for k in ("year", "ticker", "title", "open", "url")}
@@ -580,37 +674,53 @@ def main():
         print("No data at all; leaving the existing file untouched.", file=sys.stderr)
         sys.exit(1)
 
-    total, groups, zmaps = build_composite(comps)
+    zmaps = standardize(comps)
+    ids = [cid for cid in comps if cid in zmaps]
+    total = weighted(zmaps, comps, ids)
     trend = trailing_mean(total, TREND_DAYS)
+    groups = {g: weighted(zmaps, comps, [cid for cid in ids if comps[cid]["group"] == g]) for g in GROUPS}
     idx = lambda z: round(100 + 10 * z, 2)  # noqa: E731
 
     def keep(d):
-        """Daily points recently, two a month further back, to keep the file small."""
-        return d >= DAILY_FROM or d.day in (1, 15)
+        """Daily points recently, monthly further back, to keep the file small."""
+        return d >= DAILY_FROM or d.day == 1 or d == TODAY
 
-    labels = {"surveys": "Consumer surveys", "polls": "Polls", "markets": "Prediction markets"}
+    def thin(points):
+        """Readings as [date, value]; daily series are thinned like the index."""
+        pts = [(d, v) for d, v in points if d >= DISPLAY_START]
+        if len(pts) > 2000:
+            pts = [(d, v) for d, v in pts if keep(d) or d.day == 15]
+        return [[d2s(d), round(v, 2)] for d, v in pts]
+
+    # share of the index each source carries today
+    live = [cid for cid in ids if TODAY in zmaps[cid]]
+    wsum = sum(comps[cid]["weight"] for cid in live) or 1.0
+
     out = {
         "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "baseline_start": d2s(BASELINE_START),
         "display_start": d2s(DISPLAY_START),
-        "settings": {"trend_days": TREND_DAYS, "poll_half_life": POLL_HALF_LIFE,
-                     "poll_window": POLL_WINDOW, "market_smooth_days": MARKET_SMOOTH_DAYS,
-                     "max_stale_days": MAX_STALE_DAYS, "group_weights": GROUP_WEIGHTS},
+        "settings": {"trend_days": TREND_DAYS, "market_smooth_days": MARKET_SMOOTH_DAYS,
+                     "poll_min_window": POLL_MIN_BW, "poll_max_window": POLL_MAX_BW},
         "composite": [{"d": d2s(d), "raw": idx(total[d]), "avg": idx(trend[d])}
                       for d in sorted(total) if keep(d)],
-        "groups": [{"id": g, "label": labels.get(g, g),
+        "groups": [{"id": g, "label": GROUPS[g],
                     "series": [[d2s(d), idx(z[d])] for d in sorted(z) if keep(d)]}
-                   for g, z in sorted(groups.items())],
+                   for g, z in groups.items() if z],
         "components": [{
-            "id": c["id"], "label": c["label"], "group": c["group"], "unit": c["unit"],
-            "direction": c["direction"], "source": c["source"], "source_url": c["source_url"],
-            "latest": c["latest"], "in_index": c["id"] in zmaps,
-            "in_index_today": c["id"] in zmaps and TODAY in zmaps[c["id"]],
-            "coverage": c.get("coverage"), "standardized": c.get("standardized"),
+            "id": c["id"], "label": c["label"], "short": c["short"], "group": c["group"],
+            "unit": c["unit"], "direction": c["direction"], "weight": c["weight"],
+            "anchor": c["anchor"], "source": c["source"], "source_url": c["source_url"], "note": c["note"],
+            "first": d2s(c["points"][0][0]),
+            "latest": {"d": d2s(c["points"][-1][0]), "v": round(c["points"][-1][1], 2)},
+            "in_index": c["id"] in zmaps,
+            "in_index_today": c["id"] in live,
+            "share_today": round(c["weight"] / wsum, 4) if c["id"] in live else 0,
+            "standardized": c.get("standardized"),
+            "series": thin(c["points"]),
             "index": [[d2s(d), idx(z)] for d, z in sorted(zmaps.get(c["id"], {}).items()) if keep(d)],
-            "series": [p for p in c["points"] if s2d(p[0]) >= DISPLAY_START],
         } for c in comps.values()],
-        "poll_average": avg,
+        "poll_average": [a for a in avg if s2d(a["d"]) >= DAILY_FROM or a["d"][8:] in ("01", "15")],
         "polls": polls,
         "markets": market_detail,
         "warnings": WARNINGS,
@@ -620,7 +730,7 @@ def main():
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(out, f, separators=(",", ":"))
     last = out["composite"][-1] if out["composite"] else None
-    print("wrote %s  components=%d  latest=%s  warnings=%d"
+    print("wrote %s  sources=%d  latest=%s  notes=%d"
           % (os.path.relpath(OUT, ROOT), len(comps), last, len(WARNINGS)))
 
 

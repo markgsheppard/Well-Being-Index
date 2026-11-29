@@ -1,9 +1,12 @@
-"""Historical backfill, step 1: save source tables as plain CSV extracts.
+"""Step 1 of the sentiment data refresh: save source tables as plain CSV extracts.
 
 Each extract keeps the numbers exactly as the source publishes them; cleaning
 and combining happen in build_history.py so that every step can be re-run.
+Sources that change monthly or less often are only re-read on Mondays (or when
+their file is missing, or when FORCE=1 is set), to keep requests to a minimum.
 """
 import csv
+import datetime as dt
 import io
 import json
 import os
@@ -12,11 +15,18 @@ import re
 import openpyxl
 from bs4 import BeautifulSoup
 
-from common import get, log, SESSION, allowed
+from common import get, log, SESSION
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "data", "history", "raw")
 os.makedirs(OUT, exist_ok=True)
+FORCE = os.environ.get("FORCE") == "1" or dt.datetime.utcnow().weekday() == 0
+FAILED = []
+
+
+def due(*names):
+    """True when a slow-moving source should be read again."""
+    return FORCE or not all(os.path.exists(os.path.join(OUT, n)) for n in names)
 
 
 def save_rows(name, rows, header=None):
@@ -34,86 +44,74 @@ def step(label, fn):
     try:
         fn()
     except Exception as e:  # noqa: BLE001
-        log("  FAILED:", str(e)[:400])
+        FAILED.append(label)
+        log("  FAILED (the previous copy is kept):", str(e)[:400])
 
 
 # ------------------------------------------------------------------ Gallup
+# page -> (tag, caption fragments of the tables to keep, read daily?)
 GALLUP = {
-    "https://news.gallup.com/poll/1609/consumer-views-economy.aspx": "economy",
-    "https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx": "issues",
-    "https://news.gallup.com/poll/1675/most-important-problem.aspx": "mip",
-    "https://news.gallup.com/poll/1621/personal-financial-situation.aspx": "finances",
-    "https://news.gallup.com/poll/1669/general-mood-country.aspx": "satisfaction",
-    # monthly averages from Gallup's 2008-2017 daily tracking, which the topic page omits
-    "https://news.gallup.com/poll/151088/Economic-Confidence-Index-Monthly.aspx": "eci_monthly",
+    "https://news.gallup.com/poll/1609/consumer-views-economy.aspx":
+        ("economy", ["Economic Confidence Index Graph", "Economy MIP Net Mentions Graph",
+                     "Historical Current Economic Conditions Table", "Historical Economic Outlook Table"], True),
+    "https://news.gallup.com/poll/1726/presidential-ratings-issues-approval.aspx":
+        ("issues", ["Economy Foreign Affairs Table"], False),
+    "https://news.gallup.com/poll/1621/personal-financial-situation.aspx":
+        ("finances", ["Financial Situation Year Ago Table"], False),
+    "https://news.gallup.com/poll/1669/general-mood-country.aspx":
+        ("satisfaction", ["Satisfaction U.S. Table"], False),
+    # monthly averages from the last year of Gallup's daily tracking
+    "https://news.gallup.com/poll/151088/Economic-Confidence-Index-Monthly.aspx":
+        ("eci_monthly", [""], False),
 }
 
 
 def gallup():
-    for url, tag in GALLUP.items():
+    for url, (tag, wanted, daily) in GALLUP.items():
+        have = [f for f in os.listdir(OUT) if f.startswith("gallup_%s__" % tag)]
+        if not daily and have and not FORCE:
+            log("  %s: kept (re-read on Mondays)" % tag)
+            continue
         soup = BeautifulSoup(get(url).text, "lxml")
         for i, t in enumerate(soup.find_all("table")):
             cap = t.find("caption")
             cap = cap.get_text(" ", strip=True) if cap else "table%d" % i
+            if not any(w in cap for w in wanted):
+                continue
             slug = re.sub(r"[^a-z0-9]+", "_", cap.split(">")[-1].lower()).strip("_")[:60]
             rows = [[c.get_text(" ", strip=True) for c in tr.find_all(["th", "td"])]
                     for tr in t.find_all("tr")]
             rows = [r for r in rows if any(r)]
+            if len(rows) < 5:
+                raise RuntimeError("%s: table %r came back nearly empty" % (tag, cap))
             save_rows("gallup_%s__%s.csv" % (tag, slug), rows)
-            # footnotes and question wording sit just outside the table
-            note = t.find_next_sibling()
-            log("     note:", (note.get_text(" ", strip=True)[:200] if note else None))
 
 
 # ------------------------------------------------------------------ Michigan
-UMICH_FILES = ["tbmics", "tbmiccice", "tbmpx1px5", "tbqics", "tbqiccice", "tbqpx1px5",
-               "tbyics", "tbyiccice", "tbypx1px5"]
+UMICH_FILES = ["tbmics", "tbmiccice", "tbmpx1px5"]
 
 
 def umich_files():
     for f in UMICH_FILES:
         r = get("https://www.sca.isr.umich.edu/files/%s.csv" % f)
         txt = r.content.decode("utf-8", "replace")
+        if txt.count("\n") < 100 or "YYYY" not in txt[:60]:
+            raise RuntimeError("%s did not look like the usual table" % f)
         with open(os.path.join(OUT, "umich_%s.csv" % f), "w", encoding="utf-8", newline="") as fh:
             fh.write(txt.replace("\r\n", "\n"))
         log("  saved umich_%s.csv lines=%d" % (f, txt.count("\n")))
 
 
-def umich_forms():
-    for url in ["https://data.sca.isr.umich.edu/subset/subset.php",
-                "https://data.sca.isr.umich.edu/data-archive/mine.php",
-                "https://data.sca.isr.umich.edu/tables.php"]:
-        soup = BeautifulSoup(get(url).text, "lxml")
-        log("  --", url)
-        for form in soup.find_all("form"):
-            log("   form action=%r method=%r" % (form.get("action"), form.get("method")))
-            for el in form.find_all(["input", "select", "button"]):
-                if el.name == "select":
-                    opts = [(o.get("value"), o.get_text(strip=True)[:40]) for o in el.find_all("option")]
-                    log("     select name=%r n=%d first=%s last=%s" % (el.get("name"), len(opts), opts[:4], opts[-2:]))
-                else:
-                    log("     %s name=%r type=%r value=%r id=%r" % (el.name, el.get("name"), el.get("type"),
-                                                                  (el.get("value") or "")[:40], el.get("id")))
-        hrefs = [a.get("href") for a in soup.find_all("a", href=True)]
-        keep = [h for h in hrefs if re.search(r"(table|get-|csv|chart|data)", h, re.I)]
-        log("   links:", len(hrefs), "matching:", len(keep))
-        for h in keep[:70]:
-            log("      ", h[:150])
-        if url.endswith("subset.php"):
-            labels = [l.get_text(" ", strip=True)[:70] for l in soup.find_all("label")]
-            log("   labels:", len(labels))
-            for l in labels[:160]:
-                log("      ", l)
-
-
 # ------------------------------------------------------------------ Philadelphia Fed
 PHILLY = {
-    "spf_anxious_index": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/survey-of-professional-forecasters/anxious-index/anxious_index_chart.xlsx?sc_lang=en&hash=F37832E6C1773B9E856855A288F99934",
     "spf_mean_recess": "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/survey-of-professional-forecasters/data-files/files/Mean_RECESS_Level.xlsx?sc_lang=en&hash=177B473A08F05FE5EF62292B36352526",
 }
 
 
 def philly():
+    if not due("spf_mean_recess__mean_level.csv"):
+        log("  kept (re-read on Mondays)")
+        return
     for name, url in PHILLY.items():
         wb = openpyxl.load_workbook(io.BytesIO(get(url).content), data_only=True, read_only=True)
         for ws in wb.worksheets:
@@ -122,13 +120,32 @@ def philly():
             save_rows("%s__%s.csv" % (name, re.sub(r"[^a-z0-9]+", "_", ws.title.lower()).strip("_")), rows)
 
 
-# ------------------------------------------------------------------ FRED
-def fred():
-    for sid in ["UMCSENT", "MICH", "UMCSENT1"]:
-        soup = BeautifulSoup(get("https://fred.stlouisfed.org/data/%s.txt" % sid).text, "lxml")
-        best = max(soup.find_all("table"), key=lambda t: len(t.find_all("tr")))
-        rows = [[c.get_text(strip=True) for c in tr.find_all(["th", "td"])] for tr in best.find_all("tr")]
-        save_rows("fred_%s.csv" % sid, [r for r in rows if len(r) == 2])
+# ------------------------------------------------------------------ Livingston Survey
+LIVINGSTON = "https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/livingston-survey/historical-data/"
+LIV_FILES = {"livingston_medians": ("medians.xlsx", "?sc_lang=en&hash=CD0870EE8D175A251D5321627B6040C7"),
+             "livingston_growth": ("MedianGrowthRate.xlsx", "?sc_lang=en&hash=B2EA848F3A660081D8F427DE535C3C97")}
+
+
+def livingston():
+    """Economists' forecasts since 1946, published twice a year by the Philadelphia Fed."""
+    have = [f for f in os.listdir(OUT) if f.startswith("livingston_")]
+    if have and not FORCE:
+        log("  kept (re-read on Mondays)")
+        return
+    for name, (fname, query) in LIV_FILES.items():
+        try:
+            content = get(LIVINGSTON + fname, tries=1).content
+        except Exception:  # noqa: BLE001
+            content = get(LIVINGSTON + fname + query).content
+        wb = openpyxl.load_workbook(io.BytesIO(content), data_only=True, read_only=True)
+        log("  %s sheets: %s" % (fname, [ws.title for ws in wb.worksheets]))
+        for ws in wb.worksheets:
+            rows = [[("" if c is None else c) for c in row] for row in ws.iter_rows(values_only=True)]
+            rows = [r for r in rows if any(str(c).strip() for c in r)]
+            if not rows:
+                continue
+            save_rows("%s__%s.csv" % (name, re.sub(r"[^a-z0-9]+", "_", ws.title.lower()).strip("_")), rows)
+            log("     head: %s" % rows[:3])
 
 
 # ------------------------------------------------------------------ RealClearPolitics averages
@@ -157,27 +174,19 @@ def rcp():
         log("     first=%s last=%s" % (rows[-1] if rows else None, rows[0] if rows else None))
 
 
-# ------------------------------------------------------------------ Policy Agendas (most important problem)
-def agendas():
-    for url in ["https://www.comparativeagendas.net/datasets_codebooks",
-                "https://www.comparativeagendas.net/us"]:
-        r = get(url)
-        hits = sorted(set(re.findall(r"https?://[^\"'<> ]*(?:Gallup|Most_Important|MIP)[^\"'<> ]*", r.text, re.I)))
-        log("  %s bytes=%d hits=%d" % (url, len(r.text), len(hits)))
-        for h in hits[:40]:
-            log("     ", h)
-        files = sorted(set(re.findall(r"https?://comparativeagendas\.s3[^\"'<> ]+", r.text)))
-        log("  s3 files:", len(files))
-        for h in files[:15]:
-            log("     ", h)
-
-
-
 # ------------------------------------------------------------------ Michigan time-series archive
+# all-household columns for the questions used here or likely to be useful
+UMICH_KEEP = re.compile(r"^(ics_all|icc_all|ice_all|(pago|pexp|bago|bexp|bus12|bus5|umex|govt|rinc|ratex)_[a-z]+_all|"
+                        r"news_[fur]_all|px[15]_(mean|med)_all|(dur|veh|hom)_r_all)$")
+
+
 def umich_series():
     """All tables for all households, at each frequency, from the data archive form."""
+    if not due("umich_archive_month.csv", "umich_archive_quarter.csv"):
+        log("  kept (re-read on Mondays)")
+        return
     base = "https://data.sca.isr.umich.edu/data-archive/mine.php"
-    for qorm, name, start in (("M", "month", 1978), ("Q", "quarter", 1960), ("Y", "year", 1960)):
+    for qorm, name, start in (("M", "month", 1978), ("Q", "quarter", 1960)):
         r = SESSION.post(base, data={"table": "all", "year": str(start), "qorm": qorm, "order": "asc",
                                      "format": "Comma-Separated (CSV)"},
                          headers={"Referer": base}, timeout=180)
@@ -186,28 +195,35 @@ def umich_series():
         lines = r.content.decode("utf-8", "replace").replace("\r", "").split("\n")
         rows = list(csv.reader([l for l in lines[1:] if l.strip()]))   # line 0 is the title
         head = rows[0]
-        keep = [i for i, h in enumerate(head) if i < 2 or h.endswith("_all")]
+        keep = [i for i, h in enumerate(head) if i < 2 or UMICH_KEEP.match(h)]
         out = [[r_[i] if i < len(r_) else "" for i in keep] for r_ in rows]
         save_rows("umich_archive_%s.csv" % name, out)
         log("     columns kept: %d of %d; first=%s last=%s" % (len(keep), len(head), out[1][:3], out[-1][:3]))
 
 
-# ------------------------------------------------------------------ Policy Agendas Project
-def agendas_mip():
-    if os.path.exists(os.path.join(OUT, "policy_agendas_gallup_mip.csv")):
-        log("  already saved")
+# ------------------------------------------------------------------ Most Important Problem Dataset
+def mipd():
+    """Survey-level aggregate file of the MIPD (Heffington, Park & Williams 2019; Yildirim & Williams 2024)."""
+    name = "mipd_v2_survey_economy.csv"
+    if os.path.exists(os.path.join(OUT, name)):
+        log("  already saved (the dataset ends in 2018)")
         return
-    url = "https://minio.la.utexas.edu/compagendas/datasetfiles/US-Public-Gallups_Most_Important_Problem-21.3.csv"
-    txt = get(url).content.decode("utf-8", "replace")
-    with open(os.path.join(OUT, "policy_agendas_gallup_mip.csv"), "w", encoding="utf-8", newline="") as fh:
-        fh.write(txt.replace("\r\n", "\n"))
-    log("  saved policy_agendas_gallup_mip.csv lines=%d head=%s" % (txt.count("\n"), txt[:200].replace("\n", " | ")))
+    url = "https://raw.githubusercontent.com/williamslaro/williamslaro.github.io/main/files/MIPDV2-All-Survey.csv"
+    rows = list(csv.DictReader(io.StringIO(get(url).content.decode("utf-8", "replace"))))
+    out = []
+    for r in rows:
+        econ = sum(float(r[k] or 0) for k in r if k.startswith("mipde"))
+        out.append([r["studyid"], r["fw_start"], r["fw_end"], r["sample"], r["mipid"], r["respondents"],
+                    "%.4f" % float(r["mipd1"]), "%.4f" % float(r["cap1"]), "%.4f" % econ])
+    save_rows(name, out, ["studyid", "fw_start", "fw_end", "sample", "mipid", "respondents",
+                          "economy_general", "cap_macroeconomics", "economic_categories"])
 
 
 step("Gallup trend tables", gallup)
 step("Michigan summary files", umich_files)
+step("Michigan table archive", umich_series)
 step("Philadelphia Fed recession probabilities", philly)
-step("FRED table pages", fred)
+step("Philadelphia Fed Livingston Survey", livingston)
 step("RealClearPolitics economy-approval averages", rcp)
-step("Michigan time-series archive", umich_series)
-step("Policy Agendas most-important-problem file", agendas_mip)
+step("Most Important Problem Dataset", mipd)
+log("\nDone. Sources that could not be read this time:", FAILED or "none")
