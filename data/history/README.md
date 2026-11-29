@@ -6,7 +6,7 @@ with the tables they were built from.
 
 | Folder or file | What it is |
 |---|---|
-| `raw/` | Source tables saved as plain CSV, numbers exactly as published. Written by `scripts/history/run.py`, except the three files entered by hand (listed below). |
+| `raw/` | Source tables saved as plain CSV, numbers exactly as published. Written by `scripts/history/run.py`, except the two files entered by hand (listed below). |
 | `series/` | One tidy file per source: a date and a value, plus the columns needed to check it. Written by `scripts/history/build_history.py`. |
 | `coverage_by_year.csv` | Readings per year for each source, 1952 to now. Written by `scripts/update_sentiment.py`. |
 | `build_notes.txt` | The two fitted relationships used to restate older data (see below). |
@@ -50,8 +50,8 @@ country, from 1979, which is about more than the economy).
 | 1960–1967 | 4 | adds expected inflation and unemployment expectations |
 | 1968–1977 | 5–7 | adds forecasters (1968), government policy rating (1970), personal finances (1976) |
 | 1978–1991 | 7 | the Michigan series become monthly |
-| 1992–2000 | 7–8 | adds Gallup confidence (with a gap, 1993–95) |
-| 2001–2024 | 9 | adds approval of the president on the economy |
+| 1992–2000 | 6–8 | adds Gallup confidence (with a gap, 1993–95) |
+| 2001–2024 | 8–9 | adds approval of the president on the economy |
 | 2025–now | 11 | adds the two prediction markets |
 
 The full year-by-year table is `coverage_by_year.csv`.
