@@ -12,7 +12,7 @@ import re
 import openpyxl
 from bs4 import BeautifulSoup
 
-from common import get, log
+from common import get, log, SESSION, allowed
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "data", "history", "raw")
@@ -167,10 +167,44 @@ def agendas():
             log("     ", h)
 
 
+
+# ------------------------------------------------------------------ Michigan time-series tool
+UMICH_VARS = ["ics", "ice", "icc", "pago", "pexp", "ptrd", "pago5", "pexp5", "inex", "rinc", "pjob",
+              "news", "bago", "bexp", "btrd", "bus12", "bus5", "umex", "ratex", "px1", "px5", "govt",
+              "dur", "veh", "hom"]
+
+
+def umich_series():
+    url = "https://data.sca.isr.umich.edu/subset/output.php"
+    for freq, start in (("month", 1978), ("quarter", 1960), ("year", 1960)):
+        data = {"freq": freq, "start_year": str(start), "end_year": "2026", "all": "", "scores": "all"}
+        for v in UMICH_VARS:
+            data[v] = ""
+        r = SESSION.post(url, data=data, timeout=120,
+                         headers={"Referer": "https://data.sca.isr.umich.edu/subset/subset.php"})
+        txt = r.content.decode("utf-8", "replace")
+        log("  %s: status=%s type=%s bytes=%d disp=%s" % (freq, r.status_code, r.headers.get("content-type"),
+                                                         len(r.content), r.headers.get("content-disposition")))
+        log("     head:", txt[:260].replace("\n", " | "))
+        if r.status_code == 200 and "," in txt[:400] and "<html" not in txt[:400].lower():
+            with open(os.path.join(OUT, "umich_series_%s.csv" % freq), "w", encoding="utf-8", newline="") as fh:
+                fh.write(txt.replace("\r\n", "\n"))
+            log("     saved umich_series_%s.csv lines=%d" % (freq, txt.count("\n")))
+
+
+# ------------------------------------------------------------------ Policy Agendas Project
+def agendas_mip():
+    url = "https://minio.la.utexas.edu/compagendas/datasetfiles/US-Public-Gallups_Most_Important_Problem-21.3.csv"
+    txt = get(url).content.decode("utf-8", "replace")
+    with open(os.path.join(OUT, "policy_agendas_gallup_mip.csv"), "w", encoding="utf-8", newline="") as fh:
+        fh.write(txt.replace("\r\n", "\n"))
+    log("  saved policy_agendas_gallup_mip.csv lines=%d head=%s" % (txt.count("\n"), txt[:200].replace("\n", " | ")))
+
+
 step("Gallup trend tables", gallup)
 step("Michigan summary files", umich_files)
 step("Philadelphia Fed recession probabilities", philly)
 step("FRED table pages", fred)
 step("RealClearPolitics economy-approval averages", rcp)
-step("Michigan data-site forms (diagnostic)", umich_forms)
-step("Policy Agendas datasets (diagnostic)", agendas)
+step("Michigan time-series tool", umich_series)
+step("Policy Agendas most-important-problem file", agendas_mip)
