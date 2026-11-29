@@ -196,6 +196,8 @@
         var parse = d3.utcParse('%Y-%m-%d');
         var fmtDate = d3.utcFormat('%b %-d, %Y');
         var fmtShort = d3.utcFormat('%b %-d');
+        /* U.S. recessions, peak to trough, as dated by the NBER */
+        var RECESSIONS = [['1953-07-01','1954-05-01'],['1957-08-01','1958-04-01'],['1960-04-01','1961-02-01'],['1969-12-01','1970-11-01'],['1973-11-01','1975-03-01'],['1980-01-01','1980-07-01'],['1981-07-01','1982-11-01'],['1990-07-01','1991-03-01'],['2001-03-01','2001-11-01'],['2007-12-01','2009-06-01'],['2020-02-01','2020-04-01']];
         var RANGES = [['6M', 183], ['1Y', 366], ['5Y', 1827], ['20Y', 7305], ['All', null]];
         var range = 'All';
         var charts = [];
@@ -255,6 +257,13 @@
                 svg.append('g').attr('transform', 'translate(0,' + (H - M.b) + ')')
                     .call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 130))).tickSize(0).tickPadding(9)
                         .tickFormat(function (d) { return d.getUTCMonth() === 0 ? d3.utcFormat('%Y')(d) : d3.utcFormat('%b')(d); }));
+                RECESSIONS.forEach(function (p) {
+                    var a = parse(p[0]), b = parse(p[1]), d0 = x.domain()[0], d1 = x.domain()[1];
+                    if (b < d0 || a > d1) return;
+                    var xa = x(a < d0 ? d0 : a), xb = x(b > d1 ? d1 : b);
+                    svg.append('rect').attr('x', xa).attr('y', M.t).attr('width', Math.max(1, xb - xa))
+                        .attr('height', H - M.b - M.t).attr('fill', '#0f1115').attr('fill-opacity', .05);
+                });
                 if (cfg.baseline != null) {
                     svg.append('line').attr('x1', M.l).attr('x2', W - M.r).attr('y1', y(cfg.baseline)).attr('y2', y(cfg.baseline))
                         .attr('stroke', '#b9bdc4').attr('stroke-width', 1);
@@ -277,8 +286,25 @@
                             .attr('r', 1.5).attr('fill', s.color).attr('fill-opacity', .28);
                         return;
                     }
-                    if (cfg.smooth) line.curve(d3.curveMonotoneX);
-                    svg.append('path').attr('d', line(pts)).attr('fill', 'none').attr('stroke', s.color)
+                    var drawn = pts;
+                    if (cfg.smooth) {
+                        /* extra smoothing that widens with the span shown; the end point stays exact */
+                        var bw = (x.domain()[1] - x.domain()[0]) / 260;
+                        if (bw >= 2 * 864e5) {
+                            var lo = 0;
+                            drawn = pts.map(function (p, i) {
+                                while (p[0] - pts[lo][0] > 3 * bw) lo++;
+                                var sw = 0, sv = 0;
+                                for (var j = lo; j < pts.length && pts[j][0] - p[0] <= 3 * bw; j++) {
+                                    var u = (pts[j][0] - p[0]) / bw, w = Math.exp(-0.5 * u * u);
+                                    sw += w; sv += w * pts[j][1];
+                                }
+                                return [p[0], i === pts.length - 1 ? p[1] : sv / sw];
+                            });
+                        }
+                        line.curve(d3.curveMonotoneX);
+                    }
+                    svg.append('path').attr('d', line(drawn)).attr('fill', 'none').attr('stroke', s.color)
                         .attr('stroke-width', s.thin ? 1 : 2).attr('stroke-opacity', s.thin ? .35 : 1)
                         .attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round');
                     if (s.thin) return;
@@ -538,7 +564,7 @@
             sec4.appendChild(el('h2', null, 'How the average works'));
             var m = el('div', 'method');
             function para(html) { var p = el('p'); p.innerHTML = html; m.appendChild(p); }
-            para('The sources measure different things on different scales, so each one is first restated as how far it sits from its own average since ' + since + ', in standard deviations. Sources where a higher number signals worse sentiment (expected inflation, recession odds) are flipped. The restated sources are averaged within each type, the three types are averaged with equal weight, and the result is put on a scale where <b>100 means every source is at its own average since ' + since + '</b> and 10 points is one standard deviation of a typical source. Before 2025 the line rests on the Michigan surveys alone; the other sources join as their data begin. The headline line is a ' + data.settings.trend_days + '-day trailing average.');
+            para('The sources measure different things on different scales, so each one is first restated as how far it sits from its own average since ' + since + ', in standard deviations. Sources where a higher number signals worse sentiment (expected inflation, recession odds) are flipped. The restated sources are averaged within each type, the three types are averaged with equal weight, and the result is put on a scale where <b>100 means every source is at its own average since ' + since + '</b> and 10 points is one standard deviation of a typical source. Before 2025 the line rests on the Michigan surveys alone; the other sources join as their data begin. The headline number is a ' + data.settings.trend_days + '-day trailing average; the line on the chart is smoothed further when many years are shown. Light gray bands mark U.S. recessions as dated by the National Bureau of Economic Research.');
             var ul = el('ul');
             [
                 '<b>Consumer surveys.</b> Monthly readings carried forward until the next one arrives, for up to ' + data.settings.max_stale_days + ' days.',
