@@ -227,7 +227,7 @@
             host.appendChild(box);
             var tip = el('div', 'tip');
             box.appendChild(tip);
-            var H = cfg.height || 240, M = { t: 12, r: cfg.right || 54, b: 24, l: 38 };
+            var H = cfg.height || 240, M = { t: 12, r: cfg.right || 54, b: 24, l: cfg.direction ? 56 : 38 };
 
             function draw() {
                 var W = Math.max(300, box.clientWidth);
@@ -319,10 +319,9 @@
                 });
 
                 if (cfg.direction) {
-                    [['\u2191 Higher sentiment', M.t + 13], ['\u2193 Lower sentiment', H - M.b - 8]].forEach(function (d) {
-                        svg.append('text').attr('class', 'lbl').attr('x', M.l + 8).attr('y', d[1])
-                            .style('fill', 'var(--ink-soft)').style('paint-order', 'stroke')
-                            .attr('stroke', '#fff').attr('stroke-width', 3).attr('stroke-linejoin', 'round').text(d[0]);
+                    [['Higher sentiment \u2192', M.t, 'end'], ['\u2190 Lower sentiment', H - M.b, 'start']].forEach(function (d) {
+                        svg.append('text').attr('class', 'lbl').attr('transform', 'translate(11,' + d[1] + ') rotate(-90)')
+                            .attr('text-anchor', d[2]).style('fill', 'var(--ink-soft)').text(d[0]);
                     });
                 }
                 var hair = svg.append('line').attr('y1', M.t).attr('y2', H - M.b).attr('stroke', '#9aa0a8').attr('stroke-width', 1).style('opacity', 0);
