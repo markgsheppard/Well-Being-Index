@@ -17,10 +17,6 @@ def text_of(html):
     return re.sub(r"\s+", " ", t)
 
 
-t = text_of(get("https://gss.norc.org/us/en/gss/terms-and-conditions.html").text)
-i = t.find("2 I acknowledge that this website")
-log("TERMS (rest):", t[i:i + 3500])
-
 r = get("https://gss.norc.org/content/dam/gss/get-the-data/documents/stata/GSS_stata.zip", timeout=300)
 log("downloaded bytes", len(r.content))
 z = zipfile.ZipFile(io.BytesIO(r.content))
@@ -63,7 +59,8 @@ for w in ("wtssall", "wtssnr", "wtssps", "wtssnrps"):
 log("dateintv non-missing by year:", df.groupby("year")["dateintv"].apply(lambda s: int(s.notna().sum())).to_dict())
 log("dateintv median by year:", df.groupby("year")["dateintv"].median().to_dict())
 if "mode" in df:
-    log("mode by year:", df.groupby("year")["mode"].apply(lambda s: s.value_counts(dropna=False).to_dict()).to_dict())
+    log("mode by year:")
+    log(pd.crosstab(df["year"], df["mode"].fillna(-1)).to_string())
 
 wcol = "wtssps" if "wtssps" in df else "wtssall"
 for q in ("finalter", "satfin"):
@@ -77,3 +74,12 @@ for q in ("finalter", "satfin"):
         sh = {k: round(100 * w[g[q] == k].sum() / tot, 1) for k in (1, 2, 3)}
         un = {k: round(100 * (g[q] == k).mean(), 1) for k in (1, 2, 3)}
         log(int(y), "n=%d" % len(g), "weighted", sh, "unweighted", un)
+
+log("\n== joblose (1 very likely, 2 fairly likely, 3 not too likely, 4 not likely)")
+for y, g in df.groupby("year"):
+    g = g[g["joblose"].isin([1, 2, 3, 4])]
+    if not len(g):
+        continue
+    w = g[wcol].fillna(1.0)
+    tot = w.sum()
+    log(int(y), "n=%d" % len(g), {k: round(100 * w[g["joblose"] == k].sum() / tot, 1) for k in (1, 2, 3, 4)})
