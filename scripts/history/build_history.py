@@ -249,6 +249,22 @@ def gallup_finances():
     write("gallup_finances.csv", ["date", "value", "start", "end", "better_off", "worse_off"], rows)
 
 
+def gss_finances():
+    """General Social Survey: share whose finances have been getting better minus the share getting worse."""
+    rows = []
+    for r in raw_dicts("gss_personal_finances.csv"):
+        year = int(r["year"])
+        if r["median_interview_date"]:
+            day, basis = r["median_interview_date"], "median interview date"
+        else:   # 1972 to 1974: the file has no interview dates; fieldwork then ran February to April
+            day, basis = dt.date(year, 3, 10).isoformat(), "assumed mid-March"
+        better, worse = float(r["better"]), float(r["worse"])
+        rows.append([day, "%.1f" % (better - worse), year, r["respondents"], r["better"], r["worse"],
+                     r["stayed_same"], r["pretty_well_satisfied"], r["not_satisfied_at_all"], basis])
+    write("gss_finances.csv", ["date", "value", "survey_year", "respondents", "better", "worse", "stayed_same",
+                               "satisfied", "not_satisfied", "date_basis"], rows)
+
+
 def gallup_satisfaction():
     rows = []
     for a, b, v in gallup_table("gallup_satisfaction__satisfaction_u_s_table.csv"):
@@ -367,7 +383,7 @@ def anxious_index():
 
 
 def main():
-    for fn in (michigan, gallup_confidence, gallup_finances, gallup_satisfaction,
+    for fn in (michigan, gallup_confidence, gallup_finances, gss_finances, gallup_satisfaction,
                most_important_problem, economy_approval, anxious_index):
         try:
             fn()

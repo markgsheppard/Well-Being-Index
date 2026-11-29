@@ -6,7 +6,7 @@ with the tables they were built from.
 
 | Folder or file | What it is |
 |---|---|
-| `raw/` | Source tables saved as plain CSV, numbers exactly as published. Written by `scripts/history/run.py`, except the two files entered by hand (listed below). |
+| `raw/` | Source tables saved as plain CSV, numbers exactly as published. Written by `scripts/history/run.py`, except the two files entered by hand (listed below). One file, `gss_personal_finances.csv`, is tabulated from a survey's public data file because that survey publishes no trend table. |
 | `series/` | One tidy file per source: a date and a value, plus the columns needed to check it. Written by `scripts/history/build_history.py`. |
 | `coverage_by_year.csv` | Readings per year for each source, 1952 to now. Written by `scripts/update_sentiment.py`. |
 | `build_notes.txt` | The two fitted relationships used to restate older data (see below). |
@@ -28,6 +28,7 @@ public opinion, 1 for forecasters and prediction markets.
 | Michigan Index of Consumer Sentiment | `umich_ics.csv` | Nov 1952 | 2–3 a year to 1959, quarterly to 1977, monthly since | 3 | positive |
 | Gallup Economic Confidence Index | `gallup_eci.csv` | Jan 1992 | irregular at first; none 1993–95; about monthly since 2001 | 3 | positive |
 | Gallup: better off than a year ago, net | `gallup_finances.csv` | Sep 1976 | about yearly | 2 | positive |
+| General Social Survey: finances getting better, net | `gss_finances.csv` | Mar 1972 | yearly to 1994 (three years skipped), every two years since | 2 | positive |
 | Michigan expected inflation, next 12 months | `umich_px1.csv` | Feb 1960 | quarterly to 1977, monthly since | 2 | negative |
 | Economy named the most important problem | `mip_economy.csv` | Jan 1939 (used from 1952) | several a year, monthly since 2001 | 2 | negative |
 | Michigan rating of government economic policy | `umich_govt.csv` | Aug 1970 | quarterly to 1977, monthly since | 2 | positive |
@@ -88,6 +89,34 @@ the figure as Gallup reported it.
 
 **Gallup personal finances.** "Financially better off than a year ago" minus
 "worse off", from Gallup's personal-finance trend table.
+
+**General Social Survey.** NORC at the University of Chicago has asked the
+same question in person since 1972: "During the last few years, has your
+financial situation been getting better, worse, or has it stayed the same?"
+The series is the share answering better minus the share answering worse.
+NORC publishes the survey as one public data file and not as trend tables, so
+`scripts/history/run.py` reads that file once (the 1972–2024 file, release 3a)
+and saves the yearly shares in `raw/gss_personal_finances.csv`. Shares use the
+survey's post-stratification weight (`WTSSPS`) and leave out people who gave
+no answer. Each reading is dated at the median interview date; the file has
+no interview dates for 1972 to 1974, which are dated 10 March because
+fieldwork then ran from February to April. The unweighted counts behind the
+1972 to 1974 shares match the counts published in the survey's documentation.
+The 2021 survey was answered mostly online instead of in person, and the
+surveys since then mix the two. The extract also keeps the answers to a
+second question, satisfaction with one's financial situation, which is not in
+the index. To pick up a new survey year, delete the extract and the next run
+rebuilds it. NORC asks for this citation:
+
+- Davern, Michael; Bautista, Rene; Freese, Jeremy; Herd, Pamela; and Morgan,
+  Stephen L. General Social Survey 1972-2024. [Machine-readable data file].
+  Principal Investigator, Michael Davern; Co-Principal Investigators, Rene
+  Bautista, Jeremy Freese, Pamela Herd, and Stephen L. Morgan. NORC ed.
+  Chicago, 2026. 1 datafile and 1 codebook (2024 Release 3a).
+
+The General Social Survey (GSS) is a project of the independent research
+organization NORC at the University of Chicago, with principal funding from
+the National Science Foundation.
 
 **Economy named the most important problem.** From 2001, Gallup's monthly net
 share naming any economic problem. Before 2001, the share of answers in
@@ -170,6 +199,7 @@ data, so they move the index very little.
 | ABC News / Langer Consumer Comfort Index (1985 on) | Proprietary. |
 | Economist/YouGov weekly trackers on the economy (2009 on) | YouGov's public data licence rules out automated collection. The tracker pages offer a manual download, which could be added by hand. |
 | Roper Center iPoll (1935 on) | The richest archive of early Gallup, Roper and Harris questions on the economy, but it needs a subscription (many universities have one). |
+| Louis Harris polls at the Odum Institute, University of North Carolina (1958 on) | More than a thousand polls, many free to download by hand as raw survey files. The archive's site rules out automated collection, and each poll would need its own tabulation, so a series from it is a project of its own. |
 | Approval of the president on the economy before 2001 | Asked since the 1970s, but no open compilation was found; Gallup's public tables start with George W. Bush. |
 | Livingston Survey of economists (1946 on) | Open data, tested and dropped. Economists' growth forecasts turn optimistic at the bottom of a recession, when sentiment is lowest: the forecast for industrial production over the next year has a correlation of 0.25 with the rest of the index (0.09 before 1978). |
 | NFIB Small Business Optimism (1974 on) | Business owners, not the public, and the history is sold by subscription. |
@@ -177,6 +207,7 @@ data, so they move the index very little.
 | American National Election Studies | Every two years; the Michigan surveys ask similar questions far more often. |
 | Pew Research ratings of the economy | A few readings a year, with a change from phone to online panels in 2019. |
 | New York Fed Survey of Consumer Expectations | Starts in 2013, so it adds no history; its licence would need separate handling. |
+| Sentiment measured from newspaper text (San Francisco Fed daily index, 1980 on; research series reaching back to the 1850s) | Measures the tone of news coverage, not what people say when asked. |
 
 ## Known limits
 

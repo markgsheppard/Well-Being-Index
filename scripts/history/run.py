@@ -191,10 +191,82 @@ def mipd():
                           "economy_general", "cap_macroeconomics", "economic_categories"])
 
 
+# ------------------------------------------------------------------ General Social Survey
+GSS_ZIP = "https://gss.norc.org/content/dam/gss/get-the-data/documents/stata/GSS_stata.zip"
+
+
+def gss():
+    """Two personal-finance questions from the General Social Survey, tabulated by year.
+
+    NORC publishes the survey as one public data file (about 50 MB) and not as
+    trend tables, so this step reads that file and saves the yearly shares. It
+    runs only when the extract is missing: delete the extract to rebuild it
+    after a new survey year is released. Shares use the survey's
+    post-stratification weight (WTSSPS) and leave out people who gave no answer.
+    """
+    name = "gss_personal_finances.csv"
+    if os.path.exists(os.path.join(OUT, name)):
+        log("  already saved (delete the file to rebuild it after a new survey year)")
+        return
+    import tempfile
+    import zipfile
+
+    import pandas as pd  # needed for this one step only
+
+    z = zipfile.ZipFile(io.BytesIO(get(GSS_ZIP, timeout=300).content))
+    dta = [n for n in z.namelist() if n.lower().endswith(".dta")][0]
+    cols = ["year", "finalter", "satfin", "dateintv", "wtssps"]
+    with tempfile.TemporaryDirectory() as tmp:
+        z.extract(dta, tmp)
+        df = pd.concat(pd.read_stata(os.path.join(tmp, dta), columns=cols, convert_categoricals=False,
+                                     chunksize=10000), ignore_index=True)
+    log("  read %s: %d respondents" % (os.path.basename(dta), len(df)))
+
+    def shares(g, col):
+        g = g[g[col].isin([1, 2, 3])]
+        w = g["wtssps"].fillna(1.0)
+        tot = float(w.sum())
+        return len(g), ["%.2f" % (100.0 * float(w[g[col] == c].sum()) / tot) for c in (1, 2, 3)]
+
+    def median_date(year, g):
+        """The file gives the month and day of each interview. Two surveys ran over New Year,
+        so an interview more than six months from the year's median month is placed in the
+        neighbouring calendar year."""
+        v = g["dateintv"].dropna().astype(int)
+        v = v[(v // 100).between(1, 12) & (v % 100).between(1, 31)]
+        if not len(v):
+            return ""
+        mid_month = int((v // 100).median())
+        days = []
+        for x in v:
+            m, d = divmod(int(x), 100)
+            y = year - 1 if m - mid_month > 6 else year + 1 if mid_month - m > 6 else year
+            try:
+                days.append(dt.date(y, m, d).toordinal())
+            except ValueError:
+                continue
+        days.sort()
+        return dt.date.fromordinal(days[len(days) // 2]).isoformat()
+
+    rows = []
+    for year, g in df.groupby("year"):
+        year = int(year)
+        asked = g[g["finalter"].isin([1, 2, 3])]
+        if not len(asked):
+            continue
+        n1, (better, worse, same) = shares(g, "finalter")
+        n2, (sat, more_or_less, not_sat) = shares(g, "satfin")
+        rows.append([year, median_date(year, asked), n1, better, worse, same, n2, sat, more_or_less, not_sat])
+    save_rows(name, rows, ["year", "median_interview_date", "respondents", "better", "worse", "stayed_same",
+                           "respondents_satisfaction", "pretty_well_satisfied", "more_or_less_satisfied",
+                           "not_satisfied_at_all"])
+
+
 step("Gallup trend tables", gallup)
 step("Michigan summary files", umich_files)
 step("Michigan table archive", umich_series)
 step("Philadelphia Fed recession probabilities", philly)
 step("RealClearPolitics economy-approval averages", rcp)
 step("Most Important Problem Dataset", mipd)
+step("General Social Survey", gss)
 log("\nDone. Sources that could not be read this time:", FAILED or "none")
