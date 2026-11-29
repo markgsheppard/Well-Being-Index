@@ -44,6 +44,8 @@ GALLUP = {
     "https://news.gallup.com/poll/1675/most-important-problem.aspx": "mip",
     "https://news.gallup.com/poll/1621/personal-financial-situation.aspx": "finances",
     "https://news.gallup.com/poll/1669/general-mood-country.aspx": "satisfaction",
+    # monthly averages from Gallup's 2008-2017 daily tracking, which the topic page omits
+    "https://news.gallup.com/poll/151088/Economic-Confidence-Index-Monthly.aspx": "eci_monthly",
 }
 
 
@@ -135,6 +137,9 @@ RCP = {"obama": 2820, "trump1": 6182, "biden": 7321}
 
 def rcp():
     for who, pid in RCP.items():
+        if os.path.exists(os.path.join(OUT, "rcp_avg_%s_economy.csv" % who)):
+            log("  %s: already saved (the series ended when the term did)" % who)
+            continue
         url = "https://www.realclearpolitics.com/epolls/json/%d_historical.js" % pid
         try:
             txt = get(url, tries=1).text
@@ -189,6 +194,9 @@ def umich_series():
 
 # ------------------------------------------------------------------ Policy Agendas Project
 def agendas_mip():
+    if os.path.exists(os.path.join(OUT, "policy_agendas_gallup_mip.csv")):
+        log("  already saved")
+        return
     url = "https://minio.la.utexas.edu/compagendas/datasetfiles/US-Public-Gallups_Most_Important_Problem-21.3.csv"
     txt = get(url).content.decode("utf-8", "replace")
     with open(os.path.join(OUT, "policy_agendas_gallup_mip.csv"), "w", encoding="utf-8", newline="") as fh:
